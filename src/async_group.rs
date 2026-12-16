@@ -2,9 +2,9 @@
 // This program is free software under MIT License.
 // See the file LICENSE in this distribution for more details.
 
+use crate::panic::panic_to_string;
 use crate::{AsyncGroup, ErrEntry};
 
-use std::sync::Arc;
 use std::{mem, thread};
 
 /// Error type for operations managed by an [`AsyncGroup`].
@@ -61,19 +61,9 @@ impl AsyncGroup {
                         });
                     }
                 }
-                Err(e) => {
-                    let s = if let Some(s) = e.downcast_ref::<&'static str>() {
-                        s.to_string()
-                    } else if let Some(s) = e.downcast_ref::<String>() {
-                        s.clone()
-                    } else if let Some(s) = e.downcast_ref::<Arc<&str>>() {
-                        s.to_string()
-                    } else if let Some(s) = e.downcast_ref::<Arc<str>>() {
-                        s.to_string()
-                    } else {
-                        "Unknown panic payload".to_string()
-                    };
-                    let e = errs::Err::new(AsyncGroupError::ThreadPanicked(s));
+                Err(payload) => {
+                    let e =
+                        errs::Err::new(AsyncGroupError::ThreadPanicked(panic_to_string(&payload)));
                     errors.push(ErrEntry {
                         index: h.0,
                         name: h.1,
