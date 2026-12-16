@@ -223,7 +223,7 @@ impl DataConnManager {
         }
 
         Self {
-            vec: vec![None; names.len()],
+            vec: vec![None; ordered_names.len()],
             index_map,
             ordered_names: ordered_names.into(),
             committed: false,
