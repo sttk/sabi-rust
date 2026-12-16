@@ -171,10 +171,10 @@ fn test_to_typed_ptr_but_fail() {
     let ssnnptr = manager.find_by_name("foo").unwrap();
     if let Err(err) = DataConnManager::to_typed_ptr::<AsyncDataConn>(&ssnnptr) {
         match err.reason::<DataConnError>() {
-            Ok(DataConnError::FailToCastDataConn { name, target_type }) => {
+            Ok(DataConnError::FailToCastDataConn { name, to_type_name }) => {
                 assert_eq!(name.as_ref(), "foo");
                 assert_eq!(
-                    *target_type,
+                    *to_type_name,
                     "sabi::data_conn::_test_doubles::AsyncDataConn"
                 );
             }
@@ -187,9 +187,12 @@ fn test_to_typed_ptr_but_fail() {
     let ssnnptr = manager.find_by_name("bar").unwrap();
     if let Err(err) = DataConnManager::to_typed_ptr::<SyncDataConn>(&ssnnptr) {
         match err.reason::<DataConnError>() {
-            Ok(DataConnError::FailToCastDataConn { name, target_type }) => {
+            Ok(DataConnError::FailToCastDataConn { name, to_type_name }) => {
                 assert_eq!(name.as_ref(), "bar");
-                assert_eq!(*target_type, "sabi::data_conn::_test_doubles::SyncDataConn");
+                assert_eq!(
+                    *to_type_name,
+                    "sabi::data_conn::_test_doubles::SyncDataConn"
+                );
             }
             _ => panic!(),
         }

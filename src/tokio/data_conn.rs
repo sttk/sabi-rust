@@ -43,7 +43,7 @@ pub enum DataConnError {
         /// Name of the data connection.
         name: Arc<str>,
         /// Expected target connection type name.
-        target_type: &'static str,
+        to_type_name: &'static str,
     },
 }
 
@@ -277,7 +277,7 @@ impl DataConnManager {
         if !is_fn(type_id) {
             return Err(errs::Err::new(DataConnError::FailToCastDataConn {
                 name: name.clone(),
-                target_type: any::type_name::<C>(),
+                to_type_name: any::type_name::<C>(),
             }));
         }
 
