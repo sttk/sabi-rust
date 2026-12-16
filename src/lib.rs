@@ -96,6 +96,7 @@ mod logic_run;
 mod logic_runner;
 mod logic_txn;
 mod non_null;
+mod panic;
 mod txn_failure;
 
 pub use async_group::AsyncGroupError;
@@ -671,20 +672,4 @@ pub struct LogicTxn<'a, T> {
 /// - `T`: Marker type parameter of the underlying [`DataHub`].
 pub struct LogicRunner<T> {
     hub: DataHub<T>,
-}
-
-fn panic_to_string(payload: &(dyn any::Any + Send)) -> String {
-    if let Some(s) = payload.downcast_ref::<&str>() {
-        s.to_string()
-    } else if let Some(s) = payload.downcast_ref::<String>() {
-        s.clone()
-    } else if let Some(s) = payload.downcast_ref::<Arc<&str>>() {
-        s.to_string()
-    } else if let Some(s) = payload.downcast_ref::<Arc<str>>() {
-        s.to_string()
-    } else if let Some(s) = payload.downcast_ref::<Arc<String>>() {
-        s.to_string()
-    } else {
-        "Unknown panic payload".to_string()
-    }
 }

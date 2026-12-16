@@ -2,7 +2,7 @@
 // This program is free software under MIT License.
 // See the file LICENSE in this distribution for more details.
 
-use crate::panic_to_string;
+use crate::panic::panic_to_string;
 use crate::{
     AsyncGroup, ErrEntry, SendSyncNonNull, TxnFailureCause, TxnFailureReport, TxnFailureRollback,
 };
@@ -416,7 +416,7 @@ impl DataConnManager {
                 errors.push(ErrEntry {
                     index: i,
                     name: name.clone(),
-                    err: errs::Err::new(panic_to_string(payload.as_ref())),
+                    err: errs::Err::new(panic_to_string(&payload)),
                 });
                 let _ = first_panic.get_or_insert(payload);
             }
