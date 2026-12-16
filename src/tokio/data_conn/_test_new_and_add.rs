@@ -24,6 +24,32 @@ async fn test_with_commit_order() {
 }
 
 #[test]
+fn test_with_empty_commit_order() {
+    let manager = DataConnManager::with_commit_order(&[]);
+
+    assert_eq!(manager.vec.len(), 0);
+    assert_eq!(manager.index_map.len(), 0);
+    assert_eq!(manager.ordered_names.len(), 0);
+    assert!(!manager.committed);
+}
+
+#[test]
+fn test_with_commit_order_and_duplicate_names_in_argument() {
+    let manager = DataConnManager::with_commit_order(&["bar", "foo", "bar"]);
+
+    assert_eq!(manager.vec.len(), 2);
+    assert!(manager.vec[0].is_none());
+    assert!(manager.vec[1].is_none());
+    assert_eq!(manager.index_map.len(), 2);
+    assert_eq!(*manager.index_map.get("foo").unwrap(), 1);
+    assert_eq!(*manager.index_map.get("bar").unwrap(), 0);
+    assert_eq!(manager.ordered_names.len(), 2);
+    assert_eq!(manager.ordered_names[0], "bar".into());
+    assert_eq!(manager.ordered_names[1], "foo".into());
+    assert!(!manager.committed);
+}
+
+#[test]
 fn test_new_and_add() {
     let logger = Arc::new(Mutex::new(Vec::new()));
 
