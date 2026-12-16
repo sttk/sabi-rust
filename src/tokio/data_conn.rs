@@ -9,6 +9,7 @@ use crate::tokio::{
 use crate::{TxnFailureCause, TxnFailureReport, TxnFailureRollback};
 
 use futures::FutureExt;
+use std::collections::hash_map::Entry;
 use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
@@ -207,18 +208,24 @@ impl DataConnManager {
     }
 
     pub(crate) fn with_commit_order(names: &[&str]) -> Self {
-        let names: Box<[Arc<str>]> = names.iter().map(|s| Arc::from(*s)).collect();
-
+        let mut ordered_names: Vec<Arc<str>> = Vec::with_capacity(names.len());
         let mut index_map = HashMap::with_capacity(names.len());
-        // Using rev because earlier ones take precedence when names overlap
-        for (i, nm) in names.iter().rev().enumerate() {
-            index_map.insert(Arc::clone(nm), names.len() - 1 - i);
+
+        for &name in names {
+            let arc: Arc<str> = Arc::from(name);
+            match index_map.entry(Arc::clone(&arc)) {
+                Entry::Vacant(ent) => {
+                    ent.insert(ordered_names.len());
+                    ordered_names.push(arc);
+                }
+                Entry::Occupied(_) => {}
+            }
         }
 
         Self {
             vec: vec![None; names.len()],
             index_map,
-            ordered_names: names,
+            ordered_names: ordered_names.into(),
             committed: false,
         }
     }
