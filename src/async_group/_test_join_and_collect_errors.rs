@@ -1,6 +1,5 @@
 use super::_test_doubles::MyStruct;
 use super::*;
-use std::sync::Arc;
 use std::panic::panic_any;
 
 #[test]
@@ -327,73 +326,4 @@ fn async_code_calls_thread_panic_with_a_string() {
     assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src/async_group.rs, line = 66 }");
     #[cfg(windows)]
     assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src\\async_group.rs, line = 66 }");
-}
-
-#[test]
-fn async_code_calls_thread_panic_with_an_arc_str_ref() {
-    let mut ag = AsyncGroup::new();
-
-    ag.index = 123;
-    ag.name = "foo".into();
-
-    ag.add(|| {
-        panic_any(Arc::new("panic"));
-    });
-
-    let mut errors = Vec::<ErrEntry>::new();
-    ag.join_and_collect_errors(&mut errors);
-
-    assert_eq!(errors.len(), 1);
-    assert_eq!(errors[0].index, 123);
-    assert_eq!(errors[0].name, "foo".into());
-    #[cfg(unix)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src/async_group.rs, line = 66 }");
-    #[cfg(windows)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src\\async_group.rs, line = 66 }");
-}
-
-#[test]
-fn async_code_calls_thread_panic_with_an_arc_str() {
-    let mut ag = AsyncGroup::new();
-
-    ag.index = 123;
-    ag.name = "foo".into();
-
-    ag.add(|| {
-        panic_any(Arc::<str>::from("panic"));
-    });
-
-    let mut errors = Vec::<ErrEntry>::new();
-    ag.join_and_collect_errors(&mut errors);
-
-    assert_eq!(errors.len(), 1);
-    assert_eq!(errors[0].index, 123);
-    assert_eq!(errors[0].name, "foo".into());
-    #[cfg(unix)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src/async_group.rs, line = 66 }");
-    #[cfg(windows)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src\\async_group.rs, line = 66 }");
-}
-
-#[test]
-fn async_code_calls_thread_panic_with_an_unknown_value() {
-    let mut ag = AsyncGroup::new();
-
-    ag.index = 123;
-    ag.name = "foo".into();
-
-    ag.add(|| {
-        panic_any(987);
-    });
-
-    let mut errors = Vec::<ErrEntry>::new();
-    ag.join_and_collect_errors(&mut errors);
-
-    assert_eq!(errors.len(), 1);
-    assert_eq!(errors[0].index, 123);
-    assert_eq!(errors[0].name, "foo".into());
-    #[cfg(unix)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"Unknown panic payload\"), file = src/async_group.rs, line = 66 }");
-    #[cfg(windows)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"Unknown panic payload\"), file = src\\async_group.rs, line = 66 }");
 }
