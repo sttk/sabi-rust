@@ -66,10 +66,10 @@ async fn test_of_create_data_conn_but_fail_to_cast() {
         .await
     {
         match err.reason::<DataSrcError>() {
-            Ok(DataSrcError::FailToCastDataConn { name, target_type }) => {
+            Ok(DataSrcError::FailToCastCreatedDataConn { name, to_type_name }) => {
                 assert_eq!(*name, "foo".into());
                 assert_eq!(
-                    *target_type,
+                    *to_type_name,
                     "sabi::tokio::data_conn::_test_doubles::AsyncDataConn"
                 );
             }
