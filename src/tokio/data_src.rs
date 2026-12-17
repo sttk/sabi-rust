@@ -37,11 +37,11 @@ pub enum DataSrcError {
     AlreadySetupGlobalDataSrcs,
 
     /// A created data connection could not be cast to the requested concrete type.
-    FailToCastDataConn {
+    FailToCastCreatedDataConn {
         /// Name of the data connection.
         name: Arc<str>,
         /// Expected target connection type name.
-        target_type: &'static str,
+        to_type_name: &'static str,
     },
 
     /// Failed to create a new data connection instance asynchronously.
@@ -465,9 +465,9 @@ impl DataSrcManager {
             let is_fn = unsafe { (*ptr).is_data_conn_fn };
             let create_data_conn_fn = unsafe { (*ptr).create_data_conn_fn };
             if !is_fn(type_id) {
-                Err(errs::Err::new(DataSrcError::FailToCastDataConn {
+                Err(errs::Err::new(DataSrcError::FailToCastCreatedDataConn {
                     name: name.as_ref().into(),
-                    target_type: any::type_name::<C>(),
+                    to_type_name: any::type_name::<C>(),
                 }))
             } else {
                 match create_data_conn_fn(ptr).await {
