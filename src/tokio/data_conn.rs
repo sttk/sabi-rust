@@ -230,40 +230,38 @@ impl DataConnManager {
         }
     }
 
-    pub(crate) fn add(&mut self, ssnnptr: SendSyncNonNull<DataConnContainer>) {
-        let name = unsafe { (*ssnnptr.non_null_ptr.as_ptr()).name.clone() };
+    pub(crate) async fn get_or_add_async<C, F>(
+        &mut self,
+        name: Arc<str>,
+        supply: F,
+    ) -> errs::Result<*mut DataConnContainer<C>>
+    where
+        C: DataConn + 'static,
+        F: AsyncFnOnce(&str) -> errs::Result<SendSyncNonNull<DataConnContainer>>,
+    {
         if let Some(index) = self.index_map.get(&name) {
-            // Because earlier ones take precedence when names overlap
-            if self.vec[*index].is_none() {
-                self.vec[*index] = Some(ssnnptr);
+            let index = *index;
+            if let Some(ssnnptr) = &self.vec[index] {
+                return Self::to_typed_ptr(ssnnptr);
             }
-        } else {
-            let index = self.vec.len();
-            self.vec.push(Some(ssnnptr));
-            self.index_map.insert(name.clone(), index);
-        }
-    }
 
-    pub(crate) fn find_by_name(
-        &self,
-        name: impl AsRef<str>,
-    ) -> Option<SendSyncNonNull<DataConnContainer>> {
-        if let Some(index) = self.index_map.get(name.as_ref()) {
-            if *index < self.vec.len() {
-                if let Some(ssnnptr) = &self.vec[*index] {
-                    let ptr = ssnnptr.non_null_ptr.as_ptr();
-                    let cont_name = unsafe { &(*ptr).name };
-                    if cont_name.as_ref() == name.as_ref() {
-                        return Some(*ssnnptr);
-                    }
-                }
-            }
+            let ssnnptr = supply(&name).await?;
+            let ptr = ssnnptr.non_null_ptr.as_ptr();
+            let cont_name = unsafe { &(*ptr).name };
+            self.index_map.insert(cont_name.clone(), index);
+            self.vec[index] = Some(ssnnptr);
+            return Self::to_typed_ptr(&ssnnptr);
         }
 
-        None
+        let ssnnptr = supply(&name).await?;
+        let ptr = ssnnptr.non_null_ptr.as_ptr();
+        let cont_name = unsafe { &(*ptr).name };
+        self.index_map.insert(cont_name.clone(), self.vec.len());
+        self.vec.push(Some(ssnnptr));
+        Self::to_typed_ptr(&ssnnptr)
     }
 
-    pub(crate) fn to_typed_ptr<C>(
+    fn to_typed_ptr<C>(
         ssnnptr: &SendSyncNonNull<DataConnContainer>,
     ) -> errs::Result<*mut DataConnContainer<C>>
     where

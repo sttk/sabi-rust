@@ -14,13 +14,19 @@ fn test_only_rollback_and_first_is_sync() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::None);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<AsyncDataConn, _>("bar".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let reports = manager.new_txn_failure_reports(&Ok(()));
         manager.rollback(reports);
@@ -56,13 +62,19 @@ fn test_only_rollback_and_first_is_async() {
         let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<AsyncDataConn, _>("bar".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = SyncDataConn::new(2, logger.clone(), Fail::None);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<SyncDataConn, _>("bar".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let reports = manager.new_txn_failure_reports(&Ok(()));
         manager.rollback(reports);
@@ -98,13 +110,19 @@ fn test_only_rollback_and_second_rollback_failed() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::Rollback);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<AsyncDataConn, _>("bar".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let reports = manager.new_txn_failure_reports(&Ok(()));
         manager.rollback(reports);
@@ -159,13 +177,19 @@ fn test_only_rollback_and_first_rollback_failed() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::None);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<AsyncDataConn, _>("bar".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let reports = manager.new_txn_failure_reports(&Ok(()));
         manager.rollback(reports);

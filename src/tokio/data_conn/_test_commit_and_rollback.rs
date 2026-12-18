@@ -15,13 +15,25 @@ async fn test_commit_and_rollback_ok() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::None);
         let boxed = Box::new(DataConnContainer::new("bar".to_string(), Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         assert!(manager.commit_async(&mut reports).await.is_ok());
@@ -62,19 +74,37 @@ async fn test_commit_with_order_and_rollback_ok() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("foo".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::None);
         let boxed = Box::new(DataConnContainer::new("bar".to_string(), Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = SyncDataConn::new(3, logger.clone(), Fail::None);
         let boxed = Box::new(DataConnContainer::new("qux", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("qux".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         assert!(manager.commit_async(&mut reports).await.is_ok());
@@ -123,13 +153,25 @@ async fn test_commit_and_rollback_but_fail_first_sync_pre_commit() {
         let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::PreCommit);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -199,13 +241,25 @@ async fn test_commit_and_rollback_but_fail_first_async_pre_commit() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::PreCommit);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -269,13 +323,25 @@ async fn test_commit_and_rollback_but_fail_second_pre_commit() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = SyncDataConn::new(2, logger.clone(), Fail::None);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -347,13 +413,25 @@ async fn test_commit_and_rollback_but_fail_first_sync_commit() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("foo".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::Commit);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -427,13 +505,25 @@ async fn test_commit_and_rollback_but_fail_first_async_commit() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("foo".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = SyncDataConn::new(2, logger.clone(), Fail::None);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -507,13 +597,25 @@ async fn test_commit_and_rollback_but_fail_second_commit() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("foo".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::Commit);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -587,13 +689,25 @@ async fn test_commit_and_rollback_but_fail_first_sync_post_commit() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::PostCommit);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -672,13 +786,25 @@ async fn test_commit_and_rollback_but_fail_first_async_post_commit() {
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = SyncDataConn::new(1, logger.clone(), Fail::PostCommit);
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("foo".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -751,13 +877,25 @@ async fn test_commit_and_rollback_but_fail_second_post_commit() {
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = SyncDataConn::new(1, logger.clone(), Fail::PostCommit);
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("foo".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -833,19 +971,37 @@ async fn test_commit_and_rollback_but_fail_second_post_commit_and_contains_no_co
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::PostCommit);
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = NoCommitDataConn::new(3, logger.clone());
         let boxed = Box::new(DataConnContainer::new("baz", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<NoCommitDataConn, _>("baz".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -937,13 +1093,25 @@ async fn test_commit_and_rollback_and_first_commit_failed_and_second_rollback_fa
         let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::Rollback);
         let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("foo".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -1018,13 +1186,25 @@ async fn test_commit_and_rollback_and_secod_commit_failed_and_first_rollback_fai
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::Commit);
         let boxed = Box::new(DataConnContainer::new("bar".to_string(), Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
@@ -1099,13 +1279,25 @@ async fn test_commit_and_rollback_and_pre_commit_become_committed_and_ok() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::PreCommitBecomeCommitted);
         let boxed = Box::new(DataConnContainer::new("bar".to_string(), Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         assert!(manager.commit_async(&mut reports).await.is_ok());
@@ -1144,13 +1336,25 @@ async fn test_commit_and_rollback_and_pre_commit_become_committed_but_failed() {
         let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<SyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let conn = AsyncDataConn::new(2, logger.clone(), Fail::Commit);
         let boxed = Box::new(DataConnContainer::new("bar".to_string(), Box::new(conn)));
         let nnptr = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr);
-        manager.add(ssnnptr);
+        match manager
+            .get_or_add_async::<AsyncDataConn, _>("bar".into(), async |_| Ok(ssnnptr))
+            .await
+        {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         if let Err(e) = manager.commit_async(&mut reports).await {
