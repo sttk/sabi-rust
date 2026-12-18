@@ -3,8 +3,8 @@
 // See the file LICENSE in this distribution for more details.
 
 use crate::{
-    DataConn, DataConnContainer, DataConnManager, DataHub, DataRun, DataSrc, DataSrcManager,
-    ErrEntry, SendSyncNonNull, TxnFailureReport,
+    DataConn, DataConnManager, DataHub, DataRun, DataSrc, DataSrcManager, ErrEntry,
+    SendSyncNonNull, TxnFailureReport,
 };
 
 use crate::global_setup::{copy_global_data_srcs_to_map, create_data_conn_from_global_data_src};
@@ -145,33 +145,26 @@ impl DataRun {
     where
         C: DataConn + 'static,
     {
-        if let Some(ssnnptr) = self.data_conn_manager.find_by_name(name) {
-            let typed_ssnnptr = DataConnManager::to_typed_ptr::<C>(&ssnnptr)?;
-            return Ok(unsafe { &mut (*typed_ssnnptr).data_conn });
-        }
+        let typed_ssnnptr = self.data_conn_manager.get_or_add(name.into(), |nm| {
+            if let Some((local, index)) = self.data_src_map.get(nm) {
+                let boxed = if *local {
+                    self.local_data_src_manager
+                        .create_data_conn::<C>(*index, nm)?
+                } else {
+                    create_data_conn_from_global_data_src::<C>(*index, nm)?
+                };
 
-        if let Some((local, index)) = self.data_src_map.get(name) {
-            let boxed = if *local {
-                self.local_data_src_manager
-                    .create_data_conn::<C>(*index, name)?
-            } else {
-                create_data_conn_from_global_data_src::<C>(*index, name)?
-            };
+                let nnptr = ptr::NonNull::from(Box::leak(boxed));
+                return Ok(SendSyncNonNull::new(nnptr));
+            }
 
-            let ptr = Box::into_raw(boxed);
-            if let Some(nnptr) = ptr::NonNull::new(ptr) {
-                let ssnnptr = SendSyncNonNull::new(nnptr);
-                self.data_conn_manager.add(ssnnptr);
+            Err(errs::Err::new(DataHubError::NoDataSrcToCreateDataConn {
+                name: nm.into(),
+                data_conn_type: any::type_name::<C>(),
+            }))
+        })?;
 
-                let typed_ptr = ptr.cast::<DataConnContainer<C>>();
-                return Ok(unsafe { &mut (*typed_ptr).data_conn });
-            } // else { /* impossible case. */ }
-        }
-
-        Err(errs::Err::new(DataHubError::NoDataSrcToCreateDataConn {
-            name: name.into(),
-            data_conn_type: any::type_name::<C>(),
-        }))
+        Ok(unsafe { &mut (*typed_ssnnptr).data_conn })
     }
 }
 

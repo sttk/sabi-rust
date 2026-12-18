@@ -58,7 +58,7 @@ fn test_with_commit_order_and_duplicate_names_in_argument() {
 }
 
 #[test]
-fn test_new_and_add() {
+fn test_get_or_add() {
     let logger = Arc::new(Mutex::new(Vec::new()));
 
     let mut manager = DataConnManager::new();
@@ -72,7 +72,10 @@ fn test_new_and_add() {
     let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
     let nnptr0 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr0);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr0.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 1);
     assert_eq!(manager.vec[0].clone().unwrap().non_null_ptr, nnptr0);
@@ -82,10 +85,13 @@ fn test_new_and_add() {
     assert!(!manager.committed);
 
     let conn = AsyncDataConn::new(2, logger.clone(), Fail::None);
-    let boxed = Box::new(DataConnContainer::new("bar".to_string(), Box::new(conn)));
+    let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
     let nnptr1 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr1);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<AsyncDataConn, _>("bar".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr1.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 2);
     assert_eq!(manager.vec[0].clone().unwrap().non_null_ptr, nnptr0);
@@ -98,7 +104,7 @@ fn test_new_and_add() {
 }
 
 #[test]
-fn test_new_and_add_when_overlapping_name() {
+fn test_get_or_add_but_name_already_exist() {
     let logger = Arc::new(Mutex::new(Vec::new()));
 
     let mut manager = DataConnManager::new();
@@ -112,7 +118,10 @@ fn test_new_and_add_when_overlapping_name() {
     let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
     let nnptr0 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr0);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr0.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 1);
     assert_eq!(manager.vec[0].clone().unwrap().non_null_ptr, nnptr0);
@@ -121,11 +130,14 @@ fn test_new_and_add_when_overlapping_name() {
     assert_eq!(manager.ordered_names.len(), 0);
     assert!(!manager.committed);
 
-    let conn = AsyncDataConn::new(2, logger.clone(), Fail::None);
-    let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
+    let conn = SyncDataConn::new(2, logger.clone(), Fail::None);
+    let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
     let nnptr1 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr1);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr0.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 1);
     assert_eq!(manager.vec[0].clone().unwrap().non_null_ptr, nnptr0);
@@ -136,7 +148,7 @@ fn test_new_and_add_when_overlapping_name() {
 }
 
 #[test]
-fn test_with_commit_order_and_add() {
+fn test_with_commit_order_and_get_or_add() {
     let logger = Arc::new(Mutex::new(Vec::new()));
 
     let mut manager = DataConnManager::with_commit_order(&["bar", "baz", "foo"]);
@@ -159,7 +171,10 @@ fn test_with_commit_order_and_add() {
     let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
     let nnptr0 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr0);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr0.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 3);
     assert!(manager.vec[0].is_none());
@@ -179,7 +194,10 @@ fn test_with_commit_order_and_add() {
     let boxed = Box::new(DataConnContainer::new("bar", Box::new(conn)));
     let nnptr1 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr1);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<AsyncDataConn, _>("bar".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr1.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 3);
     assert_eq!(manager.vec[0].clone().unwrap().non_null_ptr, nnptr1);
@@ -195,11 +213,14 @@ fn test_with_commit_order_and_add() {
     assert_eq!(manager.ordered_names[2], "foo".into());
     assert!(!manager.committed);
 
-    let conn = SyncDataConn::new(3, logger.clone(), Fail::None);
+    let conn = AsyncDataConn::new(3, logger.clone(), Fail::None);
     let boxed = Box::new(DataConnContainer::new("qux", Box::new(conn)));
     let nnptr2 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr2);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<AsyncDataConn, _>("qux".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr2.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 4);
     assert_eq!(manager.vec[0].clone().unwrap().non_null_ptr, nnptr1);
@@ -219,7 +240,7 @@ fn test_with_commit_order_and_add() {
 }
 
 #[test]
-fn test_with_commit_order_and_add_when_overlapping_name() {
+fn test_with_commit_order_and_get_or_add_when_name_already_exists() {
     let logger = Arc::new(Mutex::new(Vec::new()));
 
     let mut manager = DataConnManager::with_commit_order(&["bar", "baz", "foo"]);
@@ -242,7 +263,10 @@ fn test_with_commit_order_and_add_when_overlapping_name() {
     let boxed = Box::new(DataConnContainer::new("foo", Box::new(conn)));
     let nnptr0 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr0);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr0.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 3);
     assert!(manager.vec[0].is_none());
@@ -258,11 +282,14 @@ fn test_with_commit_order_and_add_when_overlapping_name() {
     assert_eq!(manager.ordered_names[2], "foo".into());
     assert!(!manager.committed);
 
-    let conn = AsyncDataConn::new(2, logger.clone(), Fail::None);
+    let conn = SyncDataConn::new(2, logger.clone(), Fail::None);
     let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
     let nnptr1 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
     let ssnnptr = SendSyncNonNull::new(nnptr1);
-    manager.add(ssnnptr);
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr0.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
 
     assert_eq!(manager.vec.len(), 3);
     assert!(manager.vec[0].is_none());
@@ -277,6 +304,71 @@ fn test_with_commit_order_and_add_when_overlapping_name() {
     assert_eq!(manager.ordered_names[1], "baz".into());
     assert_eq!(manager.ordered_names[2], "foo".into());
     assert!(!manager.committed);
+}
+
+#[test]
+fn test_get_or_add_but_fail_to_cast() {
+    let logger = Arc::new(Mutex::new(Vec::new()));
+
+    let mut manager = DataConnManager::with_commit_order(&["bar", "baz", "foo"]);
+
+    let conn = SyncDataConn::new(1, logger.clone(), Fail::None);
+    let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
+    let nnptr0 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
+    let ssnnptr = SendSyncNonNull::new(nnptr0);
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr0.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
+
+    let conn = SyncDataConn::new(2, logger.clone(), Fail::None);
+    let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
+    let nnptr0 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
+    let ssnnptr = SendSyncNonNull::new(nnptr0);
+    match manager.get_or_add::<AsyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(_) => panic!("bad"),
+        Err(err) => match err.reason::<DataConnError>() {
+            Ok(DataConnError::FailToCastDataConn { name, to_type_name }) => {
+                assert_eq!(name.as_ref(), "foo");
+                assert_eq!(
+                    *to_type_name,
+                    "sabi::data_conn::_test_doubles::AsyncDataConn"
+                )
+            }
+            _ => panic!("{err:?}"),
+        },
+    }
+}
+
+#[test]
+fn test_get_or_add_but_supplier_return_an_error_on_adding() {
+    let mut manager = DataConnManager::new();
+
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Err(errs::Err::new("fail"))) {
+        Ok(_) => panic!("bad"),
+        Err(err) => assert_eq!(err.reason::<&str>().unwrap(), &"fail"),
+    }
+}
+
+#[test]
+fn test_get_or_add_but_supplier_return_an_error_on_getting() {
+    let logger = Arc::new(Mutex::new(Vec::new()));
+
+    let mut manager = DataConnManager::with_commit_order(&["bar", "baz", "foo"]);
+
+    let conn = SyncDataConn::new(1, logger.clone(), Fail::None);
+    let boxed = Box::new(DataConnContainer::new("foo".to_string(), Box::new(conn)));
+    let nnptr0 = ptr::NonNull::from(Box::leak(boxed)).cast::<DataConnContainer>();
+    let ssnnptr = SendSyncNonNull::new(nnptr0);
+    match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+        Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr0.as_ptr()),
+        Err(err) => panic!("{err:?}"),
+    }
+
+    match manager.get_or_add::<SyncDataConn, _>("bar".into(), |_| Err(errs::Err::new("fail"))) {
+        Ok(_) => panic!("bad"),
+        Err(err) => assert_eq!(err.reason::<&str>().unwrap(), &"fail"),
+    }
 }
 
 #[test]
@@ -296,7 +388,10 @@ fn preserve_commit_order_after_close() {
         let boxed1 = Box::new(DataConnContainer::new("foo", Box::new(conn1)));
         let nnptr1 = ptr::NonNull::from(Box::leak(boxed1)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr1);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<SyncDataConn, _>("foo".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr1.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
         assert_eq!(manager.vec.len(), 3);
         assert!(manager.vec[0].is_none());
         assert!(manager.vec[1].is_none());
@@ -310,7 +405,10 @@ fn preserve_commit_order_after_close() {
         let boxed2 = Box::new(DataConnContainer::new("bar", Box::new(conn2)));
         let nnptr2 = ptr::NonNull::from(Box::leak(boxed2)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr2);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<SyncDataConn, _>("bar".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr2.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
         assert_eq!(manager.vec.len(), 3);
         assert!(manager.vec[0].is_none());
         assert_eq!(manager.vec[1].clone().unwrap().non_null_ptr, nnptr2);
@@ -324,7 +422,10 @@ fn preserve_commit_order_after_close() {
         let boxed3 = Box::new(DataConnContainer::new("baz", Box::new(conn3)));
         let nnptr3 = ptr::NonNull::from(Box::leak(boxed3)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr3);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<SyncDataConn, _>("baz".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr3.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
         assert_eq!(manager.vec.len(), 3);
         assert_eq!(manager.vec[0].clone().unwrap().non_null_ptr, nnptr3);
         assert_eq!(manager.vec[1].clone().unwrap().non_null_ptr, nnptr2);
@@ -338,7 +439,10 @@ fn preserve_commit_order_after_close() {
         let boxed4 = Box::new(DataConnContainer::new("qux", Box::new(conn4)));
         let nnptr4 = ptr::NonNull::from(Box::leak(boxed4)).cast::<DataConnContainer>();
         let ssnnptr = SendSyncNonNull::new(nnptr4);
-        manager.add(ssnnptr);
+        match manager.get_or_add::<SyncDataConn, _>("qux".into(), |_| Ok(ssnnptr)) {
+            Ok(cont) => assert_eq!(cont.cast::<DataConnContainer>(), nnptr4.as_ptr()),
+            Err(err) => panic!("{err:?}"),
+        }
         assert_eq!(manager.vec.len(), 4);
         assert_eq!(manager.vec[0].clone().unwrap().non_null_ptr, nnptr3);
         assert_eq!(manager.vec[1].clone().unwrap().non_null_ptr, nnptr2);
