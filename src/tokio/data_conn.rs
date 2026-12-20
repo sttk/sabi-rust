@@ -562,7 +562,7 @@ impl DataConnManager {
         ag.join_and_collect_errors_async(&mut errors).await;
 
         if !errors.is_empty() {
-            for ee in errors.into_iter() {
+            for ee in errors.into_iter().rev() {
                 reports[ee.index].rollback = TxnFailureRollback::RollbackFailure(ee.err);
             }
         }
