@@ -4,7 +4,7 @@
 
 use crate::{DataHub, DataHubError, ErrEntry, LogicErrAt, LogicTxn};
 
-use std::{mem, panic};
+use std::{mem, panic, thread};
 
 impl<'a, T> LogicTxn<'a, T> {
     pub(crate) fn new(hub: &'a mut DataHub<T>) -> LogicTxn<'a, T> {
@@ -213,40 +213,50 @@ impl<'a, T> LogicTxn<'a, T> {
             return Err(errs::Err::new(DataHubError::AbnormalState));
         }
 
-        match panic::catch_unwind(panic::AssertUnwindSafe(|| match self.err {
+        match self.err {
             LogicErrAt::Begin { err } => {
-                self.hub.run.end();
+                if let Err(payload) = self.hub.run.end() {
+                    self.hub.run.abend();
+                    panic::resume_unwind(payload);
+                }
                 Err(err)
             }
             LogicErrAt::Run { errors } => {
+                let mut result: errs::Result<()> = Ok(());
+                let mut first_panic: thread::Result<()> = Ok(());
                 if errors.is_empty() {
                     let mut reports = self.hub.run.new_txn_failure_reports(&Ok(()));
-                    let result = self.hub.run.commit(&mut reports);
-                    if result.is_err() {
-                        self.hub.run.rollback(reports);
+                    if let Err((err, thread_result)) = self.hub.run.commit(&mut reports) {
+                        result = result.and(Err(err));
+                        first_panic = first_panic.and(thread_result);
+                        first_panic = first_panic.and(self.hub.run.rollback(reports));
                     }
-                    self.hub.run.end();
-                    result
                 } else {
-                    let result = Err(errs::Err::new(DataHubError::FailToRunLogic { errors }));
+                    result = Err(errs::Err::new(DataHubError::FailToRunLogic { errors }));
                     let reports = self.hub.run.new_txn_failure_reports(&result);
-                    self.hub.run.rollback(reports);
-                    self.hub.run.end();
-                    result
+                    first_panic = first_panic.and(self.hub.run.rollback(reports));
                 }
+                if first_panic.is_ok() {
+                    first_panic = first_panic.and(self.hub.run.end());
+                }
+                if let Err(payload) = first_panic {
+                    self.hub.run.abend();
+                    panic::resume_unwind(payload);
+                }
+                result
             }
             LogicErrAt::Block { errors } => {
                 let result = Err(errs::Err::new(DataHubError::FailToRunLogic { errors }));
                 let reports = self.hub.run.new_txn_failure_reports(&result);
-                self.hub.run.rollback(reports);
-                self.hub.run.end();
+                let mut first_panic = self.hub.run.rollback(reports);
+                if first_panic.is_ok() {
+                    first_panic = first_panic.and(self.hub.run.end());
+                }
+                if let Err(payload) = first_panic {
+                    self.hub.run.abend();
+                    panic::resume_unwind(payload);
+                }
                 result
-            }
-        })) {
-            Ok(result) => result,
-            Err(payload) => {
-                self.hub.run.abend();
-                panic::resume_unwind(payload);
             }
         }
     }

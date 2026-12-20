@@ -200,7 +200,7 @@ async fn test_disuses_and_fix() {
     assert_eq!(runner.hub.run.data_conn_manager.index_map.len(), 0);
     assert!(runner.hub.run.fixed);
 
-    runner.hub.run.end();
+    assert!(runner.hub.run.end().is_ok());
 
     assert!(runner.hub.run.local_data_src_manager.vec_unready.is_empty());
     assert_eq!(runner.hub.run.local_data_src_manager.vec_ready.len(), 2);

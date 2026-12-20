@@ -11,7 +11,7 @@ use crate::global_setup::{copy_global_data_srcs_to_map, create_data_conn_from_gl
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::{any, marker, ptr};
+use std::{any, marker, ptr, thread};
 
 /// Error type representing failures that occur within a [`DataHub`].
 #[derive(Debug)]
@@ -35,6 +35,9 @@ pub enum DataHubError {
         /// Collection of errors from failed logic functions.
         errors: Vec<ErrEntry>,
     },
+
+    /// Indicates that a panic occurred in the application's business logic.
+    PanicInLogic(String),
 
     /// The data hub is in an abnormal state and cannot be used.
     AbnormalState,
@@ -118,19 +121,27 @@ impl DataRun {
     }
 
     #[inline]
-    pub(crate) fn commit(&mut self, reports: &mut [TxnFailureReport]) -> errs::Result<()> {
+    pub(crate) fn commit(
+        &mut self,
+        reports: &mut [TxnFailureReport],
+    ) -> Result<(), (errs::Err, thread::Result<()>)> {
         self.data_conn_manager.commit(reports)
     }
 
     #[inline]
-    pub(crate) fn rollback(&mut self, reports: Vec<TxnFailureReport>) {
+    pub(crate) fn rollback(&mut self, reports: Vec<TxnFailureReport>) -> thread::Result<()> {
         self.data_conn_manager.rollback(reports)
     }
 
     #[inline]
-    pub(crate) fn end(&mut self) {
-        self.data_conn_manager.close();
-        self.fixed = false;
+    pub(crate) fn end(&mut self) -> thread::Result<()> {
+        let result = self.data_conn_manager.close();
+        if result.is_err() {
+            result
+        } else {
+            self.fixed = false;
+            Ok(())
+        }
     }
 
     #[inline]

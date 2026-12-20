@@ -35,7 +35,7 @@ async fn test_only_rollback_and_first_is_sync() {
         }
 
         let reports = manager.new_txn_failure_reports(&Ok(()));
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     assert_eq!(
@@ -89,7 +89,7 @@ async fn test_only_rollback_and_first_is_async() {
         }
 
         let reports = manager.new_txn_failure_reports(&Ok(()));
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     assert_eq!(
@@ -143,7 +143,7 @@ async fn test_only_rollback_and_second_rollback_failed() {
         }
 
         let reports = manager.new_txn_failure_reports(&Ok(()));
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -216,7 +216,7 @@ async fn test_only_rollback_and_first_rollback_failed() {
         }
 
         let reports = manager.new_txn_failure_reports(&Ok(()));
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]

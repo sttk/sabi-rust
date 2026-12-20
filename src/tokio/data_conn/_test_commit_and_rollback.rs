@@ -37,7 +37,7 @@ async fn test_commit_and_rollback_ok() {
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         assert!(manager.commit_async(&mut reports).await.is_ok());
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     assert_eq!(
@@ -108,7 +108,7 @@ async fn test_commit_with_order_and_rollback_ok() {
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         assert!(manager.commit_async(&mut reports).await.is_ok());
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     assert_eq!(
@@ -174,8 +174,9 @@ async fn test_commit_and_rollback_but_fail_first_sync_pre_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToPreCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 0);
@@ -187,7 +188,7 @@ async fn test_commit_and_rollback_but_fail_first_sync_pre_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -262,8 +263,9 @@ async fn test_commit_and_rollback_but_fail_first_async_pre_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToPreCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 0);
@@ -275,7 +277,7 @@ async fn test_commit_and_rollback_but_fail_first_async_pre_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -344,8 +346,9 @@ async fn test_commit_and_rollback_but_fail_second_pre_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToPreCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 0);
@@ -357,7 +360,7 @@ async fn test_commit_and_rollback_but_fail_second_pre_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -434,8 +437,9 @@ async fn test_commit_and_rollback_but_fail_first_sync_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 0);
@@ -447,7 +451,7 @@ async fn test_commit_and_rollback_but_fail_first_sync_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -526,8 +530,9 @@ async fn test_commit_and_rollback_but_fail_first_async_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 0);
@@ -539,7 +544,7 @@ async fn test_commit_and_rollback_but_fail_first_async_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -618,8 +623,9 @@ async fn test_commit_and_rollback_but_fail_second_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 1);
@@ -631,7 +637,7 @@ async fn test_commit_and_rollback_but_fail_second_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -710,8 +716,9 @@ async fn test_commit_and_rollback_but_fail_first_sync_post_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToPostCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 2);
                     assert_eq!(errors[0].index, 0);
@@ -726,7 +733,7 @@ async fn test_commit_and_rollback_but_fail_first_sync_post_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -807,8 +814,9 @@ async fn test_commit_and_rollback_but_fail_first_async_post_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToPostCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 2);
                     assert_eq!(errors[0].index, 1);
@@ -823,7 +831,7 @@ async fn test_commit_and_rollback_but_fail_first_async_post_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -898,8 +906,9 @@ async fn test_commit_and_rollback_but_fail_second_post_commit() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToPostCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 1);
@@ -911,7 +920,7 @@ async fn test_commit_and_rollback_but_fail_second_post_commit() {
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -1004,20 +1013,21 @@ async fn test_commit_and_rollback_but_fail_second_post_commit_and_contains_no_co
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToPostCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 1);
                     assert_eq!(errors[0].name, "bar".into());
                     assert_eq!(errors[0].err.reason::<String>().unwrap(), "!!!");
                 }
-                _ => panic_any(e),
+                _ => panic_any(err),
             }
         } else {
             panic!();
         }
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -1114,21 +1124,22 @@ async fn test_commit_and_rollback_and_first_commit_failed_and_second_rollback_fa
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 0);
                     assert_eq!(errors[0].name, "bar".into());
                     assert_eq!(errors[0].err.reason::<String>().unwrap(), "ZZZ");
                 }
-                _ => panic!(),
+                _ => panic_any(err),
             }
         } else {
             panic!();
         }
 
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -1207,21 +1218,22 @@ async fn test_commit_and_rollback_and_secod_commit_failed_and_first_rollback_fai
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 1);
                     assert_eq!(errors[0].name, "bar".into());
                     assert_eq!(errors[0].err.reason::<String>().unwrap(), "YYY");
                 }
-                _ => panic!(),
+                _ => panic_any(err),
             }
         } else {
             panic!();
         }
 
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]
@@ -1301,7 +1313,7 @@ async fn test_commit_and_rollback_and_pre_commit_become_committed_and_ok() {
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
         assert!(manager.commit_async(&mut reports).await.is_ok());
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     assert_eq!(
@@ -1357,8 +1369,9 @@ async fn test_commit_and_rollback_and_pre_commit_become_committed_but_failed() {
         }
 
         let mut reports = manager.new_txn_failure_reports(&Ok(()));
-        if let Err(e) = manager.commit_async(&mut reports).await {
-            match e.reason::<DataConnError>() {
+        if let Err((err, thread_result)) = manager.commit_async(&mut reports).await {
+            assert!(thread_result.is_ok());
+            match err.reason::<DataConnError>() {
                 Ok(DataConnError::FailToCommitDataConn { errors }) => {
                     assert_eq!(errors.len(), 1);
                     assert_eq!(errors[0].index, 1);
@@ -1371,7 +1384,7 @@ async fn test_commit_and_rollback_and_pre_commit_become_committed_but_failed() {
             panic!();
         }
 
-        manager.rollback_async(reports).await;
+        assert!(manager.rollback_async(reports).await.is_ok());
     }
 
     #[cfg(unix)]

@@ -332,7 +332,7 @@ async fn preserve_commit_order_after_close() {
         assert_eq!(*manager.index_map.get("foo").unwrap(), 2);
         assert_eq!(*manager.index_map.get("qux").unwrap(), 3);
 
-        manager.close();
+        assert!(manager.close().is_ok());
         assert_eq!(manager.vec.len(), 2);
         assert!(manager.vec[0].is_none());
         assert!(manager.vec[1].is_none());

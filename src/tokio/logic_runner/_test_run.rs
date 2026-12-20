@@ -2,6 +2,7 @@ use crate::tokio::data_conn::_test_doubles::*;
 use crate::tokio::data_src::_test_doubles::*;
 use crate::tokio::*;
 
+use std::panic::panic_any;
 use std::sync::{Arc, Mutex};
 
 #[tokio::test]
@@ -197,9 +198,17 @@ async fn test_run_but_failed_to_run_logic() {
             })
             .await
         {
-            match err.reason::<String>() {
-                Ok(s) => assert_eq!(s, "logic error"),
-                _ => panic!("{err:?}"),
+            match err.reason::<DataHubError>() {
+                Ok(DataHubError::FailToRunLogic { errors }) => {
+                    assert_eq!(errors.len(), 1);
+                    assert_eq!(errors[0].index, 0);
+                    assert_eq!(errors[0].name, "LogicRunner#run_async(logic)".into());
+                    match errors[0].err.reason::<String>() {
+                        Ok(s) => assert_eq!(s, "logic error"),
+                        _ => panic_any(errors[0].err.clone()),
+                    }
+                }
+                _ => panic_any(err),
             }
         } else {
             panic!();

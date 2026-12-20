@@ -210,14 +210,9 @@ impl<'a, A: AsDataHub> LogicRun<'a, A> {
         }
 
         if !self.nested {
-            match panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                self.hub.as_hub().run.end();
-            })) {
-                Ok(_) => {}
-                Err(payload) => {
-                    self.hub.as_hub().run.abend();
-                    panic::resume_unwind(payload);
-                }
+            if let Err(payload) = self.hub.as_hub().run.end() {
+                self.hub.as_hub().run.abend();
+                panic::resume_unwind(payload);
             }
         }
 
