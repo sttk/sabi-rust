@@ -673,3 +673,7 @@ pub struct LogicTxn<'a, T> {
 pub struct LogicRunner<T> {
     hub: DataHub<T>,
 }
+
+#[cfg_attr(coverage_nightly, coverage(off))]
+#[cfg(test)]
+mod _test_utils;

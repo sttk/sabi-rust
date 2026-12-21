@@ -1,3 +1,4 @@
+use crate::_test_utils::black_out_line_no_in_slice;
 use crate::data_conn::_test_doubles::*;
 use crate::data_src::_test_doubles::*;
 use crate::{DataAcc, DataConnError, DataHub, DataHubError, DataSrcError, LogicRunner};
@@ -61,7 +62,7 @@ fn test_get_data_conn_by_creating_but_failed_to_cast() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -71,7 +72,7 @@ fn test_get_data_conn_by_creating_but_failed_to_cast() {
             "SyncDataConn::new 1",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_src::DataSrcError FailToCastCreatedDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_src.rs, line = 451 } }] }, file = src/logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_src::DataSrcError FailToCastCreatedDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_src.rs, line = *** } }] }, file = src/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -82,7 +83,7 @@ fn test_get_data_conn_by_creating_but_failed_to_cast() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -92,7 +93,7 @@ fn test_get_data_conn_by_creating_but_failed_to_cast() {
             "SyncDataConn::new 1",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_src::DataSrcError FailToCastCreatedDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_src.rs, line = 451 } }] }, file = src\\logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_src::DataSrcError FailToCastCreatedDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_src.rs, line = *** } }] }, file = src\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -144,7 +145,7 @@ fn test_get_data_conn_by_using_cache() {
     }
 
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -233,7 +234,7 @@ fn test_get_data_conn_by_using_cache_but_failed_to_cast() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -246,9 +247,9 @@ fn test_get_data_conn_by_using_cache_but_failed_to_cast() {
             "SyncDataConn::rollback 1",
             "SyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_conn.rs, line = 271 } }] }, file = src/logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_conn.rs, line = 271 } }] }, file = src/logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_conn.rs, line = *** } }] }, file = src/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_conn.rs, line = *** } }] }, file = src/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_conn.rs, line = 271 } }] }, file = src/logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_conn.rs, line = 271 } }] }, file = src/logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_conn.rs, line = *** } }] }, file = src/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_conn.rs, line = *** } }] }, file = src/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -261,7 +262,7 @@ fn test_get_data_conn_by_using_cache_but_failed_to_cast() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -274,9 +275,9 @@ fn test_get_data_conn_by_using_cache_but_failed_to_cast() {
             "SyncDataConn::rollback 1",
             "SyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_conn.rs, line = 271 } }] }, file = src\\logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_conn.rs, line = 271 } }] }, file = src\\logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_conn.rs, line = *** } }] }, file = src\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_conn.rs, line = *** } }] }, file = src\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_conn.rs, line = 271 } }] }, file = src\\logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_conn.rs, line = 271 } }] }, file = src\\logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_conn.rs, line = *** } }] }, file = src\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_conn.rs, line = *** } }] }, file = src\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -350,7 +351,7 @@ fn test_get_data_conn_but_no_corresponding_data_src() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -360,7 +361,7 @@ fn test_get_data_conn_but_no_corresponding_data_src() {
             "SyncDataConn::new 1",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_hub::DataHubError NoDataSrcToCreateDataConn { name: \"xxx\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_hub.rs, line = 172 } }] }, file = src/logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_hub::DataHubError NoDataSrcToCreateDataConn { name: \"xxx\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src/data_hub.rs, line = *** } }] }, file = src/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -371,7 +372,7 @@ fn test_get_data_conn_but_no_corresponding_data_src() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -381,7 +382,7 @@ fn test_get_data_conn_but_no_corresponding_data_src() {
             "SyncDataConn::new 1",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_hub::DataHubError NoDataSrcToCreateDataConn { name: \"xxx\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_hub.rs, line = 172 } }] }, file = src\\logic_runner.rs, line = 227 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn(logic)\", err: errs::Err { reason = sabi::data_hub::DataHubError NoDataSrcToCreateDataConn { name: \"xxx\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\data_hub.rs, line = *** } }] }, file = src\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",

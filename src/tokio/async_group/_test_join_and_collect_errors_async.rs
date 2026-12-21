@@ -1,5 +1,6 @@
 use super::_test_doubles::*;
 use super::*;
+use crate::_test_utils::black_out_line_no_in_str;
 
 #[tokio::test]
 async fn zero() {
@@ -50,13 +51,13 @@ async fn single_fail() {
     assert_eq!(errors[0].name, "foo".into());
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", errors[0].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"a\"), file = src/tokio/async_group/_test_doubles.rs, line = 34 }"
+        black_out_line_no_in_str(&format!("{:?}", errors[0].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"a\"), file = src/tokio/async_group/_test_doubles.rs, line = *** }"
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", errors[0].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"a\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = 34 }"
+        black_out_line_no_in_str(&format!("{:?}", errors[0].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"a\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = *** }"
     );
 }
 
@@ -128,13 +129,13 @@ async fn multiple_processes_and_single_fail() {
     assert_eq!(err_vec[0].name, "bar".into());
     #[cfg(unix)]
     assert_eq!(
-                format!("{:?}", err_vec[0].err),
-                "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"b\"), file = src/tokio/async_group/_test_doubles.rs, line = 34 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"b\"), file = src/tokio/async_group/_test_doubles.rs, line = *** }",
             );
     #[cfg(windows)]
     assert_eq!(
-                format!("{:?}", err_vec[0].err),
-                "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"b\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = 34 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"b\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = *** }",
             );
 
     assert_eq!(*struct_a.string.lock().await, "A");
@@ -182,33 +183,33 @@ async fn multiple_fail() {
 
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"a\"), file = src/tokio/async_group/_test_doubles.rs, line = 34 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"a\"), file = src/tokio/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"a\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = 34 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"a\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = *** }",
     );
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[1].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"b\"), file = src/tokio/async_group/_test_doubles.rs, line = 34 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[1].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"b\"), file = src/tokio/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[1].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"b\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = 34 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[1].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"b\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = *** }",
     );
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[2].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"c\"), file = src/tokio/async_group/_test_doubles.rs, line = 34 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[2].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"c\"), file = src/tokio/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[2].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"c\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = 34 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[2].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"c\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = *** }",
     );
 
     assert_eq!(*struct_a.string.lock().await, "a");
@@ -259,24 +260,24 @@ async fn collect_all_errors_if_data_src_executes_multiple_setup_handles() {
 
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"d\"), file = src/tokio/async_group/_test_doubles.rs, line = 53 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"d\"), file = src/tokio/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"d\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = 53 }"
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"d\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = *** }"
     );
 
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[1].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"d\"), file = src/tokio/async_group/_test_doubles.rs, line = 70 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[1].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"d\"), file = src/tokio/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[1].err),
-        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"d\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = 70 }"
+        black_out_line_no_in_str(&format!("{:?}", err_vec[1].err)),
+        "errs::Err { reason = sabi::tokio::async_group::_test_doubles::Reasons BadString(\"d\"), file = src\\tokio\\async_group\\_test_doubles.rs, line = *** }"
     );
 
     assert_eq!(*struct_d.string.lock().await, "d");

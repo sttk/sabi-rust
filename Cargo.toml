@@ -26,6 +26,7 @@ trait-variant = { version = "0.1.2", optional = true }
 [dev-dependencies]
 trybuild = "=1.0.119"
 override_macro = "0.1"
+regex = "1"
 
 [features]
 tokio = ["dep:tokio", "dep:futures", "dep:trait-variant", "setup_read_cleanup/tokio"]

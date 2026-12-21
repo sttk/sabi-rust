@@ -1,5 +1,6 @@
 use super::_test_doubles::MyStruct;
 use super::*;
+use crate::_test_utils::black_out_line_no_in_str;
 use std::panic::panic_any;
 
 #[test]
@@ -50,13 +51,13 @@ fn single_fail() {
     assert_eq!(errors[0].name, "foo".into());
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", errors[0].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"a\"), file = src/async_group/_test_doubles.rs, line = 30 }"
+        black_out_line_no_in_str(&format!("{:?}", errors[0].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"a\"), file = src/async_group/_test_doubles.rs, line = *** }"
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", errors[0].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"a\"), file = src\\async_group\\_test_doubles.rs, line = 30 }"
+        black_out_line_no_in_str(&format!("{:?}", errors[0].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"a\"), file = src\\async_group\\_test_doubles.rs, line = *** }"
     );
 }
 
@@ -128,13 +129,13 @@ fn multiple_processes_and_single_fail() {
     assert_eq!(err_vec[0].name, "bar".into());
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"b\"), file = src/async_group/_test_doubles.rs, line = 30 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"b\"), file = src/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"b\"), file = src\\async_group\\_test_doubles.rs, line = 30 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"b\"), file = src\\async_group\\_test_doubles.rs, line = *** }",
     );
 
     assert_eq!(*struct_a.string.lock().unwrap(), "A");
@@ -182,33 +183,33 @@ fn multiple_fail() {
 
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"a\"), file = src/async_group/_test_doubles.rs, line = 30 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"a\"), file = src/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"a\"), file = src\\async_group\\_test_doubles.rs, line = 30 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"a\"), file = src\\async_group\\_test_doubles.rs, line = *** }",
     );
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[1].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"b\"), file = src/async_group/_test_doubles.rs, line = 30 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[1].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"b\"), file = src/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[1].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"b\"), file = src\\async_group\\_test_doubles.rs, line = 30 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[1].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"b\"), file = src\\async_group\\_test_doubles.rs, line = *** }",
     );
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[2].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"c\"), file = src/async_group/_test_doubles.rs, line = 30 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[2].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"c\"), file = src/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[2].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"c\"), file = src\\async_group\\_test_doubles.rs, line = 30 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[2].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"c\"), file = src\\async_group\\_test_doubles.rs, line = *** }",
     );
 
     assert_eq!(*struct_a.string.lock().unwrap(), "a");
@@ -259,24 +260,24 @@ fn collect_all_errors_if_data_src_executes_multiple_setup_handles() {
 
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"d\"), file = src/async_group/_test_doubles.rs, line = 46 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"d\"), file = src/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[0].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"d\"), file = src\\async_group\\_test_doubles.rs, line = 46 }"
+        black_out_line_no_in_str(&format!("{:?}", err_vec[0].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"d\"), file = src\\async_group\\_test_doubles.rs, line = *** }"
     );
 
     #[cfg(unix)]
     assert_eq!(
-        format!("{:?}", err_vec[1].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"d\"), file = src/async_group/_test_doubles.rs, line = 60 }",
+        black_out_line_no_in_str(&format!("{:?}", err_vec[1].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"d\"), file = src/async_group/_test_doubles.rs, line = *** }",
     );
     #[cfg(windows)]
     assert_eq!(
-        format!("{:?}", err_vec[1].err),
-        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"d\"), file = src\\async_group\\_test_doubles.rs, line = 60 }"
+        black_out_line_no_in_str(&format!("{:?}", err_vec[1].err)),
+        "errs::Err { reason = sabi::async_group::_test_doubles::Reasons BadString(\"d\"), file = src\\async_group\\_test_doubles.rs, line = *** }"
     );
 
     assert_eq!(*struct_d.string.lock().unwrap(), "d");
@@ -300,9 +301,13 @@ fn async_code_calls_thread_panic_with_a_str() {
     assert_eq!(errors[0].index, 123);
     assert_eq!(errors[0].name, "foo".into());
     #[cfg(unix)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src/async_group.rs, line = 66 }");
+    assert_eq!(
+        black_out_line_no_in_str(&format!("{:?}", errors[0].err)),
+        "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src/async_group.rs, line = *** }");
     #[cfg(windows)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src\\async_group.rs, line = 66 }");
+    assert_eq!(
+        black_out_line_no_in_str(&format!("{:?}", errors[0].err)),
+        "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src\\async_group.rs, line = *** }");
 }
 
 #[test]
@@ -323,7 +328,11 @@ fn async_code_calls_thread_panic_with_a_string() {
     assert_eq!(errors[0].index, 123);
     assert_eq!(errors[0].name, "foo".into());
     #[cfg(unix)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src/async_group.rs, line = 66 }");
+    assert_eq!(
+        black_out_line_no_in_str(&format!("{:?}", errors[0].err)),
+        "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src/async_group.rs, line = *** }");
     #[cfg(windows)]
-    assert_eq!(format!("{:?}", errors[0].err), "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src\\async_group.rs, line = 66 }");
+    assert_eq!(
+        black_out_line_no_in_str(&format!("{:?}", errors[0].err)),
+        "errs::Err { reason = sabi::async_group::AsyncGroupError ThreadPanicked(\"panic\"), file = src\\async_group.rs, line = *** }");
 }

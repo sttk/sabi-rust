@@ -1,3 +1,4 @@
+use crate::_test_utils::black_out_line_no_in_slice;
 use crate::tokio::data_conn::_test_doubles::*;
 use crate::tokio::data_src::_test_doubles::*;
 use crate::tokio::*;
@@ -307,7 +308,7 @@ async fn test_pre_commit_panicked() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -323,9 +324,9 @@ async fn test_pre_commit_panicked() {
             "SyncDataConn::rollback_async 1",
             "SyncDataConn::rollback_async 2",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPreCommit(\"pre_commit_async panic\"), file = src/tokio/data_conn.rs, line = 341 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPreCommit(\"pre_commit_async panic\"), file = src/tokio/data_conn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPreCommit(\"pre_commit_async panic\"), file = src/tokio/data_conn.rs, line = 341 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPreCommit(\"pre_commit_async panic\"), file = src/tokio/data_conn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -338,7 +339,7 @@ async fn test_pre_commit_panicked() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -354,9 +355,9 @@ async fn test_pre_commit_panicked() {
             "SyncDataConn::rollback_async 1",
             "SyncDataConn::rollback_async 2",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPreCommit(\"pre_commit_async panic\"), file = src\\tokio\\data_conn.rs, line = 341 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPreCommit(\"pre_commit_async panic\"), file = src\\tokio\\data_conn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPreCommit(\"pre_commit_async panic\"), file = src\\tokio\\data_conn.rs, line = 341 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPreCommit(\"pre_commit_async panic\"), file = src\\tokio\\data_conn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -427,7 +428,7 @@ async fn test_commit_panicked() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -444,9 +445,9 @@ async fn test_commit_panicked() {
             "SyncDataConn::commit_async 2 panicked",
             "SyncDataConn::rollback_async 2",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInCommit(\"commit_async panic\"), file = src/tokio/data_conn.rs, line = 416 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInCommit(\"commit_async panic\"), file = src/tokio/data_conn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInCommit(\"commit_async panic\"), file = src/tokio/data_conn.rs, line = 416 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInCommit(\"commit_async panic\"), file = src/tokio/data_conn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -459,7 +460,7 @@ async fn test_commit_panicked() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -476,9 +477,9 @@ async fn test_commit_panicked() {
             "SyncDataConn::commit_async 2 panicked",
             "SyncDataConn::rollback_async 2",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInCommit(\"commit_async panic\"), file = src\\tokio\\data_conn.rs, line = 416 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInCommit(\"commit_async panic\"), file = src\\tokio\\data_conn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInCommit(\"commit_async panic\"), file = src\\tokio\\data_conn.rs, line = 416 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInCommit(\"commit_async panic\"), file = src\\tokio\\data_conn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -552,7 +553,7 @@ async fn test_post_commit_panicked() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -570,9 +571,9 @@ async fn test_post_commit_panicked() {
             "SyncDataConn::post_commit_async 1",
             "SyncDataConn::post_commit_async 2 panicked",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPostCommit(\"post_commit_async panic\"), file = src/tokio/data_conn.rs, line = 465 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPostCommit(\"post_commit_async panic\"), file = src/tokio/data_conn.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPostCommit(\"post_commit_async panic\"), file = src/tokio/data_conn.rs, line = 465 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPostCommit(\"post_commit_async panic\"), file = src/tokio/data_conn.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -585,7 +586,7 @@ async fn test_post_commit_panicked() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -603,9 +604,9 @@ async fn test_post_commit_panicked() {
             "SyncDataConn::post_commit_async 1",
             "SyncDataConn::post_commit_async 2 panicked",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPostCommit(\"post_commit_async panic\"), file = src\\tokio\\data_conn.rs, line = 465 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPostCommit(\"post_commit_async panic\"), file = src\\tokio\\data_conn.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPostCommit(\"post_commit_async panic\"), file = src\\tokio\\data_conn.rs, line = 465 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInPostCommit(\"post_commit_async panic\"), file = src\\tokio\\data_conn.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -679,7 +680,7 @@ async fn test_rollback_panicked() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -693,9 +694,9 @@ async fn test_rollback_panicked() {
             "SyncDataConn::rollback_async 1",
             "SyncDataConn::rollback_async 2 panicked",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src/tokio/logic_txn/_test_panic.rs, line = 656 } }] }, file = src/tokio/logic_txn.rs, line = 255 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src/tokio/logic_txn/_test_panic.rs, line = 656 } }] }, file = src/tokio/logic_txn.rs, line = 255 }), rollback: RollbackFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInRollback(\"rollback_async panic\"), file = src/tokio/data_conn.rs, line = 552 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src/tokio/logic_txn/_test_panic.rs, line = *** } }] }, file = src/tokio/logic_txn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src/tokio/logic_txn/_test_panic.rs, line = *** } }] }, file = src/tokio/logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInRollback(\"rollback_async panic\"), file = src/tokio/data_conn.rs, line = *** }) }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src/tokio/logic_txn/_test_panic.rs, line = 656 } }] }, file = src/tokio/logic_txn.rs, line = 255 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src/tokio/logic_txn/_test_panic.rs, line = 656 } }] }, file = src/tokio/logic_txn.rs, line = 255 }), rollback: RollbackFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInRollback(\"rollback_async panic\"), file = src/tokio/data_conn.rs, line = 552 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src/tokio/logic_txn/_test_panic.rs, line = *** } }] }, file = src/tokio/logic_txn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src/tokio/logic_txn/_test_panic.rs, line = *** } }] }, file = src/tokio/logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInRollback(\"rollback_async panic\"), file = src/tokio/data_conn.rs, line = *** }) }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -708,7 +709,7 @@ async fn test_rollback_panicked() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -722,9 +723,9 @@ async fn test_rollback_panicked() {
             "SyncDataConn::rollback_async 1",
             "SyncDataConn::rollback_async 2 panicked",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src\\tokio\\logic_txn\\_test_panic.rs, line = 656 } }] }, file = src\\tokio\\logic_txn.rs, line = 255 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src\\tokio\\logic_txn\\_test_panic.rs, line = 656 } }] }, file = src\\tokio\\logic_txn.rs, line = 255 }), rollback: RollbackFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInRollback(\"rollback_async panic\"), file = src\\tokio\\data_conn.rs, line = 552 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src\\tokio\\logic_txn\\_test_panic.rs, line = *** } }] }, file = src\\tokio\\logic_txn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src\\tokio\\logic_txn\\_test_panic.rs, line = *** } }] }, file = src\\tokio\\logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInRollback(\"rollback_async panic\"), file = src\\tokio\\data_conn.rs, line = *** }) }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src\\tokio\\logic_txn\\_test_panic.rs, line = 656 } }] }, file = src\\tokio\\logic_txn.rs, line = 255 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src\\tokio\\logic_txn\\_test_panic.rs, line = 656 } }] }, file = src\\tokio\\logic_txn.rs, line = 255 }), rollback: RollbackFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInRollback(\"rollback_async panic\"), file = src\\tokio\\data_conn.rs, line = 552 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src\\tokio\\logic_txn\\_test_panic.rs, line = *** } }] }, file = src\\tokio\\logic_txn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_async(logic-0)\", err: errs::Err { reason = &str \"logic error\", file = src\\tokio\\logic_txn\\_test_panic.rs, line = *** } }] }, file = src\\tokio\\logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::tokio::data_conn::DataConnError PanicInRollback(\"rollback_async panic\"), file = src\\tokio\\data_conn.rs, line = *** }) }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",

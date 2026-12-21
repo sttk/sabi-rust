@@ -1,3 +1,4 @@
+use crate::_test_utils::black_out_line_no_in_slice;
 use crate::data_conn::_test_doubles::*;
 use crate::data_src::_test_doubles::*;
 use crate::{DataAcc, DataHub, LogicRunner};
@@ -263,7 +264,7 @@ fn test_pre_commit_panic() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -278,9 +279,9 @@ fn test_pre_commit_panic() {
             "SyncDataConn::rollback 1",
             "SyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPreCommit(\"pre_commit panicked\"), file = src/data_conn.rs, line = 324 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPreCommit(\"pre_commit panicked\"), file = src/data_conn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPreCommit(\"pre_commit panicked\"), file = src/data_conn.rs, line = 324 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPreCommit(\"pre_commit panicked\"), file = src/data_conn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -293,7 +294,7 @@ fn test_pre_commit_panic() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -308,9 +309,9 @@ fn test_pre_commit_panic() {
             "SyncDataConn::rollback 1",
             "SyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPreCommit(\"pre_commit panicked\"), file = src\\data_conn.rs, line = 324 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPreCommit(\"pre_commit panicked\"), file = src\\data_conn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPreCommit(\"pre_commit panicked\"), file = src\\data_conn.rs, line = 324 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPreCommit(\"pre_commit panicked\"), file = src\\data_conn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -371,7 +372,7 @@ fn test_commit_panic() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -388,9 +389,9 @@ fn test_commit_panic() {
             "SyncDataConn::rollback 1",
             "SyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInCommit(\"commit panicked\"), file = src/data_conn.rs, line = 387 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInCommit(\"commit panicked\"), file = src/data_conn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInCommit(\"commit panicked\"), file = src/data_conn.rs, line = 387 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInCommit(\"commit panicked\"), file = src/data_conn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -403,7 +404,7 @@ fn test_commit_panic() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -420,9 +421,9 @@ fn test_commit_panic() {
             "SyncDataConn::rollback 1",
             "SyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInCommit(\"commit panicked\"), file = src\\data_conn.rs, line = 387 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInCommit(\"commit panicked\"), file = src\\data_conn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInCommit(\"commit panicked\"), file = src\\data_conn.rs, line = 387 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInCommit(\"commit panicked\"), file = src\\data_conn.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -483,7 +484,7 @@ fn test_post_commit_panic() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -501,9 +502,9 @@ fn test_post_commit_panic() {
             "SyncDataConn::post_commit 1 panicked",
             "SyncDataConn::post_commit 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPostCommit(\"post_commit panicked\"), file = src/data_conn.rs, line = 430 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPostCommit(\"post_commit panicked\"), file = src/data_conn.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPostCommit(\"post_commit panicked\"), file = src/data_conn.rs, line = 430 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPostCommit(\"post_commit panicked\"), file = src/data_conn.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -516,7 +517,7 @@ fn test_post_commit_panic() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -534,9 +535,9 @@ fn test_post_commit_panic() {
             "SyncDataConn::post_commit 1 panicked",
             "SyncDataConn::post_commit 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPostCommit(\"post_commit panicked\"), file = src\\data_conn.rs, line = 430 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPostCommit(\"post_commit panicked\"), file = src\\data_conn.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPostCommit(\"post_commit panicked\"), file = src\\data_conn.rs, line = 430 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInPostCommit(\"post_commit panicked\"), file = src\\data_conn.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -603,7 +604,7 @@ fn test_rollback_panic() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -617,9 +618,9 @@ fn test_rollback_panic() {
             "SyncDataConn::rollback 1 panicked",
             "SyncDataConn::rollback 2 panicked",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src/logic_txn/_test_panic.rs, line = 586 } }] }, file = src/logic_txn.rs, line = 235 }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src/data_conn.rs, line = 503 }) }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src/logic_txn/_test_panic.rs, line = 586 } }] }, file = src/logic_txn.rs, line = 235 }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src/data_conn.rs, line = 503 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src/logic_txn/_test_panic.rs, line = *** } }] }, file = src/logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src/data_conn.rs, line = *** }) }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src/logic_txn/_test_panic.rs, line = *** } }] }, file = src/logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src/data_conn.rs, line = *** }) }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src/logic_txn/_test_panic.rs, line = 586 } }] }, file = src/logic_txn.rs, line = 235 }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src/data_conn.rs, line = 503 }) }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src/logic_txn/_test_panic.rs, line = 586 } }] }, file = src/logic_txn.rs, line = 235 }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src/data_conn.rs, line = 503 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src/logic_txn/_test_panic.rs, line = *** } }] }, file = src/logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src/data_conn.rs, line = *** }) }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src/logic_txn/_test_panic.rs, line = *** } }] }, file = src/logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src/data_conn.rs, line = *** }) }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -632,7 +633,7 @@ fn test_rollback_panic() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -646,9 +647,9 @@ fn test_rollback_panic() {
             "SyncDataConn::rollback 1 panicked",
             "SyncDataConn::rollback 2 panicked",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src\\logic_txn\\_test_panic.rs, line = 586 } }] }, file = src\\logic_txn.rs, line = 235 }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src\\data_conn.rs, line = 503 }) }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src\\logic_txn\\_test_panic.rs, line = 586 } }] }, file = src\\logic_txn.rs, line = 235 }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src\\data_conn.rs, line = 503 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src\\logic_txn\\_test_panic.rs, line = *** } }] }, file = src\\logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src\\data_conn.rs, line = *** }) }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src\\logic_txn\\_test_panic.rs, line = *** } }] }, file = src\\logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src\\data_conn.rs, line = *** }) }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src\\logic_txn\\_test_panic.rs, line = 586 } }] }, file = src\\logic_txn.rs, line = 235 }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src\\data_conn.rs, line = 503 }) }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src\\logic_txn\\_test_panic.rs, line = 586 } }] }, file = src\\logic_txn.rs, line = 235 }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src\\data_conn.rs, line = 503 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src\\logic_txn\\_test_panic.rs, line = *** } }] }, file = src\\logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src\\data_conn.rs, line = *** }) }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"run logic error\", file = src\\logic_txn\\_test_panic.rs, line = *** } }] }, file = src\\logic_txn.rs, line = *** }), rollback: RollbackFailure(errs::Err { reason = sabi::data_conn::DataConnError PanicInRollback(\"rollback panicked\"), file = src\\data_conn.rs, line = *** }) }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
