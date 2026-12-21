@@ -1,5 +1,6 @@
 use super::_test_doubles::*;
 use super::*;
+use crate::_test_utils::black_out_line_no_in_slice;
 use std::panic::panic_any;
 use std::ptr;
 use std::sync::{Arc, Mutex};
@@ -35,7 +36,7 @@ fn test_commit_and_rollback_ok() {
     }
 
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -104,7 +105,7 @@ fn test_commit_and_rollback_but_fail_first_sync_pre_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -112,9 +113,9 @@ fn test_commit_and_rollback_but_fail_first_sync_pre_commit() {
             "SyncDataConn::rollback 1",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src/data_conn/_test_doubles.rs, line = 90 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src/data_conn/_test_doubles.rs, line = 90 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -123,7 +124,7 @@ fn test_commit_and_rollback_but_fail_first_sync_pre_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -131,9 +132,9 @@ fn test_commit_and_rollback_but_fail_first_sync_pre_commit() {
             "SyncDataConn::rollback 1",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src\\data_conn\\_test_doubles.rs, line = 90 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src\\data_conn\\_test_doubles.rs, line = 90 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -192,8 +193,8 @@ fn test_commit_and_rollback_but_fail_first_async_pre_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-       *logger.lock().unwrap(),
-       &[
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
+        &[
            "AsyncDataConn::new 2",
            "SyncDataConn::new 1",
            "SyncDataConn::pre_commit 1 failed",
@@ -201,9 +202,9 @@ fn test_commit_and_rollback_but_fail_first_async_pre_commit() {
            "SyncDataConn::rollback 1",
            "AsyncDataConn::rollback 2",
            "SyncDataConn::on_txn_failure 1",
-           "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src/data_conn/_test_doubles.rs, line = 250 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src/data_conn/_test_doubles.rs, line = 90 }), rollback: NoneByRolledBack }]",
+           "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
            "AsyncDataConn::on_txn_failure 2",
-           "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src/data_conn/_test_doubles.rs, line = 250 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src/data_conn/_test_doubles.rs, line = 90 }), rollback: NoneByRolledBack }]",
+           "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
            "SyncDataConn::close 1",
            "SyncDataConn::drop 1",
            "AsyncDataConn::close 2",
@@ -212,8 +213,8 @@ fn test_commit_and_rollback_but_fail_first_async_pre_commit() {
    );
     #[cfg(windows)]
     assert_eq!(
-       *logger.lock().unwrap(),
-       &[
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
+        &[
            "AsyncDataConn::new 2",
            "SyncDataConn::new 1",
            "SyncDataConn::pre_commit 1 failed",
@@ -221,9 +222,9 @@ fn test_commit_and_rollback_but_fail_first_async_pre_commit() {
            "SyncDataConn::rollback 1",
            "AsyncDataConn::rollback 2",
            "SyncDataConn::on_txn_failure 1",
-           "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src\\data_conn\\_test_doubles.rs, line = 250 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src\\data_conn\\_test_doubles.rs, line = 90 }), rollback: NoneByRolledBack }]",
+           "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
            "AsyncDataConn::on_txn_failure 2",
-           "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src\\data_conn\\_test_doubles.rs, line = 250 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src\\data_conn\\_test_doubles.rs, line = 90 }), rollback: NoneByRolledBack }]",
+           "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"zzz\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
            "SyncDataConn::close 1",
            "SyncDataConn::drop 1",
            "AsyncDataConn::close 2",
@@ -279,7 +280,7 @@ fn test_commit_and_rollback_but_fail_second_pre_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -288,9 +289,9 @@ fn test_commit_and_rollback_but_fail_second_pre_commit() {
             "SyncDataConn::rollback 1",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src/data_conn/_test_doubles.rs, line = 250 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src/data_conn/_test_doubles.rs, line = 250 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -299,7 +300,7 @@ fn test_commit_and_rollback_but_fail_second_pre_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -308,9 +309,9 @@ fn test_commit_and_rollback_but_fail_second_pre_commit() {
             "SyncDataConn::rollback 1",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src\\data_conn\\_test_doubles.rs, line = 250 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src\\data_conn\\_test_doubles.rs, line = 250 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PreCommitFailure(errs::Err { reason = alloc::string::String \"yyy\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -366,7 +367,7 @@ fn test_commit_and_rollback_but_fail_first_sync_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -376,9 +377,9 @@ fn test_commit_and_rollback_but_fail_first_sync_commit() {
             "SyncDataConn::rollback 1",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -387,7 +388,7 @@ fn test_commit_and_rollback_but_fail_first_sync_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -397,9 +398,9 @@ fn test_commit_and_rollback_but_fail_first_sync_commit() {
             "SyncDataConn::rollback 1",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -455,7 +456,7 @@ fn test_commit_and_rollback_but_fail_first_async_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "AsyncDataConn::new 1",
             "SyncDataConn::new 2",
@@ -465,9 +466,9 @@ fn test_commit_and_rollback_but_fail_first_async_commit() {
             "AsyncDataConn::commit 1 failed",
             "AsyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "AsyncDataConn::close 1",
@@ -476,7 +477,7 @@ fn test_commit_and_rollback_but_fail_first_async_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "AsyncDataConn::new 1",
             "SyncDataConn::new 2",
@@ -486,9 +487,9 @@ fn test_commit_and_rollback_but_fail_first_async_commit() {
             "AsyncDataConn::commit 1 failed",
             "AsyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "AsyncDataConn::close 1",
@@ -544,7 +545,7 @@ fn test_commit_and_rollback_but_fail_second_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -554,9 +555,9 @@ fn test_commit_and_rollback_but_fail_second_commit() {
             "AsyncDataConn::commit 2 failed",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -565,7 +566,7 @@ fn test_commit_and_rollback_but_fail_second_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -575,9 +576,9 @@ fn test_commit_and_rollback_but_fail_second_commit() {
             "AsyncDataConn::commit 2 failed",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -636,7 +637,7 @@ fn test_commit_and_rollback_but_fail_first_sync_post_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -647,9 +648,9 @@ fn test_commit_and_rollback_but_fail_first_sync_post_commit() {
             "SyncDataConn::post_commit 1 failed",
             "AsyncDataConn::post_commit 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 114 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 114 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -658,7 +659,7 @@ fn test_commit_and_rollback_but_fail_first_sync_post_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -669,9 +670,9 @@ fn test_commit_and_rollback_but_fail_first_sync_post_commit() {
             "SyncDataConn::post_commit 1 failed",
             "AsyncDataConn::post_commit 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 114 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 114 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -730,7 +731,7 @@ fn test_commit_and_rollback_but_fail_first_async_post_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "AsyncDataConn::new 2",
             "SyncDataConn::new 1",
@@ -741,9 +742,9 @@ fn test_commit_and_rollback_but_fail_first_async_post_commit() {
             "SyncDataConn::post_commit 1 failed",
             "AsyncDataConn::post_commit 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 114 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 114 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "AsyncDataConn::close 2",
@@ -752,7 +753,7 @@ fn test_commit_and_rollback_but_fail_first_async_post_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "AsyncDataConn::new 2",
             "SyncDataConn::new 1",
@@ -763,9 +764,9 @@ fn test_commit_and_rollback_but_fail_first_async_post_commit() {
             "SyncDataConn::post_commit 1 failed",
             "AsyncDataConn::post_commit 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 114 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 114 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "AsyncDataConn::close 2",
@@ -821,7 +822,7 @@ fn test_commit_and_rollback_but_fail_second_post_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -832,9 +833,9 @@ fn test_commit_and_rollback_but_fail_second_post_commit() {
             "SyncDataConn::post_commit 1",
             "AsyncDataConn::post_commit 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -843,7 +844,7 @@ fn test_commit_and_rollback_but_fail_second_post_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -854,9 +855,9 @@ fn test_commit_and_rollback_but_fail_second_post_commit() {
             "SyncDataConn::post_commit 1",
             "AsyncDataConn::post_commit 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -921,7 +922,7 @@ fn test_commit_and_rollback_but_fail_second_post_commit_and_contains_no_commit()
 
     #[cfg(unix)]
     assert_eq!(
-        &logger.lock().unwrap()[0..24],
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -936,11 +937,11 @@ fn test_commit_and_rollback_but_fail_second_post_commit_and_contains_no_commit()
             "NoCommitDataConn::post_commit 3",
             "AsyncDataConn::post_commit 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
             "NoCommitDataConn::on_txn_failure 3",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
             "NoCommitDataConn::close 3",
             "NoCommitDataConn::drop 3",
             "AsyncDataConn::close 2",
@@ -951,7 +952,7 @@ fn test_commit_and_rollback_but_fail_second_post_commit_and_contains_no_commit()
     );
     #[cfg(windows)]
     assert_eq!(
-        &logger.lock().unwrap()[0..24],
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -966,11 +967,11 @@ fn test_commit_and_rollback_but_fail_second_post_commit_and_contains_no_commit()
             "NoCommitDataConn::post_commit 3",
             "AsyncDataConn::post_commit 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
             "NoCommitDataConn::on_txn_failure 3",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = 286 }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: PostCommitFailure(errs::Err { reason = alloc::string::String \"!!!\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::NoCommitDataConn\", cause: NoneByUncommitted, rollback: NoneByNotRolledBack }]",
             "NoCommitDataConn::close 3",
             "NoCommitDataConn::drop 3",
             "AsyncDataConn::close 2",
@@ -1026,7 +1027,7 @@ fn test_commit_and_rollback_and_first_commit_failed_and_second_rollback_failed()
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -1036,9 +1037,9 @@ fn test_commit_and_rollback_and_first_commit_failed_and_second_rollback_failed()
             "SyncDataConn::rollback 1",
             "AsyncDataConn::rollback 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: RollbackFailure(errs::Err { reason = alloc::string::String \"???\", file = src/data_conn/_test_doubles.rs, line = 318 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: RollbackFailure(errs::Err { reason = alloc::string::String \"???\", file = src/data_conn/_test_doubles.rs, line = *** }) }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: RollbackFailure(errs::Err { reason = alloc::string::String \"???\", file = src/data_conn/_test_doubles.rs, line = 318 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: RollbackFailure(errs::Err { reason = alloc::string::String \"???\", file = src/data_conn/_test_doubles.rs, line = *** }) }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -1047,7 +1048,7 @@ fn test_commit_and_rollback_and_first_commit_failed_and_second_rollback_failed()
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -1057,9 +1058,9 @@ fn test_commit_and_rollback_and_first_commit_failed_and_second_rollback_failed()
             "SyncDataConn::rollback 1",
             "AsyncDataConn::rollback 2 failed",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: RollbackFailure(errs::Err { reason = alloc::string::String \"???\", file = src\\data_conn\\_test_doubles.rs, line = 318 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: RollbackFailure(errs::Err { reason = alloc::string::String \"???\", file = src\\data_conn\\_test_doubles.rs, line = *** }) }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: RollbackFailure(errs::Err { reason = alloc::string::String \"???\", file = src\\data_conn\\_test_doubles.rs, line = 318 }) }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: NoneByUncommitted, rollback: RollbackFailure(errs::Err { reason = alloc::string::String \"???\", file = src\\data_conn\\_test_doubles.rs, line = *** }) }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -1113,7 +1114,7 @@ fn test_commit_and_rollback_and_secod_commit_failed_and_first_rollback_failed() 
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -1123,9 +1124,9 @@ fn test_commit_and_rollback_and_secod_commit_failed_and_first_rollback_failed() 
             "AsyncDataConn::commit 2 failed",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -1134,7 +1135,7 @@ fn test_commit_and_rollback_and_secod_commit_failed_and_first_rollback_failed() 
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -1144,9 +1145,9 @@ fn test_commit_and_rollback_and_secod_commit_failed_and_first_rollback_failed() 
             "AsyncDataConn::commit 2 failed",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -1186,7 +1187,7 @@ fn test_commit_and_rollback_and_pre_commit_become_committed_and_ok() {
     }
 
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -1251,7 +1252,7 @@ fn test_commit_and_rollback_and_pre_commit_become_committed_but_failed() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -1260,9 +1261,9 @@ fn test_commit_and_rollback_and_pre_commit_become_committed_but_failed() {
             "AsyncDataConn::commit 2 failed",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -1271,7 +1272,7 @@ fn test_commit_and_rollback_and_pre_commit_become_committed_but_failed() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",
@@ -1280,9 +1281,9 @@ fn test_commit_and_rollback_and_pre_commit_become_committed_but_failed() {
             "AsyncDataConn::commit 2 failed",
             "AsyncDataConn::rollback 2",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = 226 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::AsyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"YYY\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }]",
             "AsyncDataConn::close 2",
             "AsyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -1331,7 +1332,7 @@ fn test_commit_with_order_and_rollback_ok() {
     }
 
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataConn::new 1",
             "AsyncDataConn::new 2",

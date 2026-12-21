@@ -1,3 +1,4 @@
+use crate::_test_utils::black_out_line_no_in_slice;
 use crate::data_conn::_test_doubles::*;
 use crate::data_src::_test_doubles::*;
 use crate::{DataAcc, DataConnError, DataHub, DataHubError, LogicRunner};
@@ -148,7 +149,7 @@ fn test_logic_run_but_fail_to_run_but_run_force_runs() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -160,7 +161,7 @@ fn test_logic_run_but_fail_to_run_but_run_force_runs() {
             "execute logic-3",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src/logic_txn/_test.rs, line = 106 } }] }, file = src/logic_txn.rs, line = 235 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src/logic_txn/_test.rs, line = *** } }] }, file = src/logic_txn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -171,7 +172,7 @@ fn test_logic_run_but_fail_to_run_but_run_force_runs() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -183,7 +184,7 @@ fn test_logic_run_but_fail_to_run_but_run_force_runs() {
             "execute logic-3",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src\\logic_txn\\_test.rs, line = 106 } }] }, file = src\\logic_txn.rs, line = 235 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src\\logic_txn\\_test.rs, line = *** } }] }, file = src\\logic_txn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -262,7 +263,7 @@ fn test_runner_but_failed_to_run_or_block_then_skip_even_run_force() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -273,7 +274,7 @@ fn test_runner_but_failed_to_run_or_block_then_skip_even_run_force() {
             "execute logic-0",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_or_block(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src/logic_txn/_test.rs, line = 220 } }] }, file = src/logic_txn.rs, line = 249 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_or_block(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src/logic_txn/_test.rs, line = *** } }] }, file = src/logic_txn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -284,7 +285,7 @@ fn test_runner_but_failed_to_run_or_block_then_skip_even_run_force() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -295,7 +296,7 @@ fn test_runner_but_failed_to_run_or_block_then_skip_even_run_force() {
             "execute logic-0",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_or_block(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src\\logic_txn\\_test.rs, line = 220 } }] }, file = src\\logic_txn.rs, line = 249 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_or_block(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src\\logic_txn\\_test.rs, line = *** } }] }, file = src\\logic_txn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -373,7 +374,7 @@ fn test_runner_and_failed_to_run_force_then_skip_run_but_run_force_runs() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -385,7 +386,7 @@ fn test_runner_and_failed_to_run_force_then_skip_run_but_run_force_runs() {
             "execute logic-2",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_force(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src/logic_txn/_test.rs, line = 331 } }] }, file = src/logic_txn.rs, line = 235 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_force(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src/logic_txn/_test.rs, line = *** } }] }, file = src/logic_txn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -396,7 +397,7 @@ fn test_runner_and_failed_to_run_force_then_skip_run_but_run_force_runs() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -408,7 +409,7 @@ fn test_runner_and_failed_to_run_force_then_skip_run_but_run_force_runs() {
             "execute logic-2",
             "SyncDataConn::rollback 1",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_force(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src\\logic_txn\\_test.rs, line = 331 } }] }, file = src\\logic_txn.rs, line = 235 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicTxn#run_force(logic-0)\", err: errs::Err { reason = &str \"logic-0 failed\", file = src\\logic_txn\\_test.rs, line = *** } }] }, file = src\\logic_txn.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -487,7 +488,7 @@ fn test_runner_and_failed_to_commit() {
 
     #[cfg(unix)]
     assert_eq!(
-        logger.lock().unwrap()[0..41],
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         [
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -513,11 +514,11 @@ fn test_runner_and_failed_to_commit() {
             "SyncDataConn::rollback 2",
             "SyncDataConn::rollback 3",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 3",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src/data_conn/_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::close 3",
             "SyncDataConn::drop 3",
             "SyncDataConn::close 2",
@@ -534,7 +535,7 @@ fn test_runner_and_failed_to_commit() {
     );
     #[cfg(windows)]
     assert_eq!(
-        logger.lock().unwrap()[0..41],
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         [
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -560,11 +561,11 @@ fn test_runner_and_failed_to_commit() {
             "SyncDataConn::rollback 2",
             "SyncDataConn::rollback 3",
             "SyncDataConn::on_txn_failure 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure 3",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = 68 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByCommitted, rollback: NoneByNotRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: CommitFailure(errs::Err { reason = alloc::string::String \"ZZZ\", file = src\\data_conn\\_test_doubles.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"baz\", data_conn_type: \"sabi::data_conn::_test_doubles::SyncDataConn\", cause: NoneByUncommitted, rollback: NoneByRolledBack }]",
             "SyncDataConn::close 3",
             "SyncDataConn::drop 3",
             "SyncDataConn::close 2",

@@ -1,3 +1,4 @@
+use crate::_test_utils::black_out_line_no_in_slice;
 use crate::tokio::data_conn::_test_doubles::*;
 use crate::tokio::data_src::_test_doubles::*;
 use crate::tokio::*;
@@ -74,7 +75,7 @@ async fn test_get_data_conn_by_creating_but_failed_to_cast() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -84,7 +85,7 @@ async fn test_get_data_conn_by_creating_but_failed_to_cast() {
             "SyncDataConn::new 1",
             "SyncDataConn::rollback_async 1",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_src::DataSrcError FailToCastCreatedDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_src.rs, line = 468 } }] }, file = src/tokio/logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_src::DataSrcError FailToCastCreatedDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_src.rs, line = *** } }] }, file = src/tokio/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -95,7 +96,7 @@ async fn test_get_data_conn_by_creating_but_failed_to_cast() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -105,7 +106,7 @@ async fn test_get_data_conn_by_creating_but_failed_to_cast() {
             "SyncDataConn::new 1",
             "SyncDataConn::rollback_async 1",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_src::DataSrcError FailToCastCreatedDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_src.rs, line = 468 } }] }, file = src\\tokio\\logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_src::DataSrcError FailToCastCreatedDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_src.rs, line = *** } }] }, file = src\\tokio\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 1",
             "SyncDataConn::drop 1",
             "SyncDataSrc::close 2",
@@ -266,7 +267,7 @@ async fn test_get_data_conn_by_using_cache_but_failed_to_cast() {
 
     #[cfg(unix)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -279,9 +280,9 @@ async fn test_get_data_conn_by_using_cache_but_failed_to_cast() {
             "SyncDataConn::rollback_async 1",
             "SyncDataConn::rollback_async 2",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_conn.rs, line = 282 } }] }, file = src/tokio/logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_conn.rs, line = 282 } }] }, file = src/tokio/logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_conn.rs, line = *** } }] }, file = src/tokio/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_conn.rs, line = *** } }] }, file = src/tokio/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_conn.rs, line = 282 } }] }, file = src/tokio/logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_conn.rs, line = 282 } }] }, file = src/tokio/logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_conn.rs, line = *** } }] }, file = src/tokio/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src/tokio/data_conn.rs, line = *** } }] }, file = src/tokio/logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
@@ -294,7 +295,7 @@ async fn test_get_data_conn_by_using_cache_but_failed_to_cast() {
     );
     #[cfg(windows)]
     assert_eq!(
-        *logger.lock().unwrap(),
+        black_out_line_no_in_slice(&logger.lock().unwrap()),
         &[
             "SyncDataSrc::new 1",
             "SyncDataSrc::new 2",
@@ -307,9 +308,9 @@ async fn test_get_data_conn_by_using_cache_but_failed_to_cast() {
             "SyncDataConn::rollback_async 1",
             "SyncDataConn::rollback_async 2",
             "SyncDataConn::on_txn_failure_async 1",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_conn.rs, line = 282 } }] }, file = src/tokio\\logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_conn.rs, line = 282 } }] }, file = src\\tokio\\logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_conn.rs, line = *** } }] }, file = src/tokio\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_conn.rs, line = *** } }] }, file = src\\tokio\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::on_txn_failure_async 2",
-            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_conn.rs, line = 282 } }] }, file = src/tokio\\logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_conn.rs, line = 282 } }] }, file = src\\tokio\\logic_runner.rs, line = 224 }), rollback: NoneByRolledBack }]",
+            "TxnFailureReports=[TxnFailureReport { data_conn_name: \"foo\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_conn.rs, line = *** } }] }, file = src/tokio\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }, TxnFailureReport { data_conn_name: \"bar\", data_conn_type: \"sabi::tokio::data_conn::_test_doubles::SyncDataConn\", cause: LogicFailure(errs::Err { reason = sabi::tokio::data_hub::DataHubError FailToRunLogic { errors: [ErrEntry { index: 0, name: \"LogicRunner#txn_async(logic)\", err: errs::Err { reason = sabi::tokio::data_conn::DataConnError FailToCastDataConn { name: \"bar\", to_type_name: \"sabi::tokio::data_conn::_test_doubles::AsyncDataConn\" }, file = src\\tokio\\data_conn.rs, line = *** } }] }, file = src\\tokio\\logic_runner.rs, line = *** }), rollback: NoneByRolledBack }]",
             "SyncDataConn::close 2",
             "SyncDataConn::drop 2",
             "SyncDataConn::close 1",
