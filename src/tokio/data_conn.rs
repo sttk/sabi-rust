@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
-use std::{any, mem, panic};
+use std::{any, mem, panic, thread};
 
 /// Error type representing failures that occur during asynchronous [`DataConn`] operations.
 #[allow(clippy::enum_variant_names)]
@@ -25,19 +25,16 @@ pub enum DataConnError {
         /// Collection of errors from failed pre-commit operations.
         errors: Vec<ErrEntry>,
     },
-
     /// Failure during the asynchronous commit phase of one or more data connections.
     FailToCommitDataConn {
         /// Collection of errors from failed commit operations.
         errors: Vec<ErrEntry>,
     },
-
     /// Failure during the asynchronous post-commit phase of one or more data connections.
     FailToPostCommitDataConn {
         /// Collection of errors from failed post-commit operations.
         errors: Vec<ErrEntry>,
     },
-
     /// The retrieved data connection could not be cast to the requested concrete type.
     FailToCastDataConn {
         /// Name of the data connection.
@@ -45,6 +42,16 @@ pub enum DataConnError {
         /// Expected target connection type name.
         to_type_name: &'static str,
     },
+    /// Indicates that a panic occurred in the pre-commit phase of a data coneciton.
+    PanicInPreCommit(String),
+    /// Indicates that a panic occurred in the is_committed phase of a data coneciton.
+    PanicInIsCommitted(String),
+    /// Indicates that a panic occurred in the commit phase of a data coneciton.
+    PanicInCommit(String),
+    /// Indicates that a panic occurred in the post-commit phase of a data coneciton.
+    PanicInPostCommit(String),
+    /// Indicates that a panic occurred in the rollback phase of one or more data conecitons.
+    PanicInRollback(String),
 }
 
 // NOTE: Uses the thin-pointer approach (#[repr(C)] + function pointers).
@@ -210,7 +217,6 @@ impl DataConnManager {
     pub(crate) fn with_commit_order(names: &[&str]) -> Self {
         let mut ordered_names: Vec<Arc<str>> = Vec::with_capacity(names.len());
         let mut index_map = HashMap::with_capacity(names.len());
-
         for &name in names {
             let arc: Arc<str> = Arc::from(name);
             match index_map.entry(Arc::clone(&arc)) {
@@ -301,23 +307,44 @@ impl DataConnManager {
     pub(crate) async fn commit_async(
         &mut self,
         reports: &mut [TxnFailureReport],
-    ) -> errs::Result<()> {
+    ) -> Result<(), (errs::Err, thread::Result<()>)> {
         let mut errors = Vec::new();
+        let mut first_panic: thread::Result<()> = Ok(());
 
         let mut ag = AsyncGroup::new();
         for (i, ssnnptr) in self.vec.iter().flatten().enumerate() {
             let ptr = ssnnptr.non_null_ptr.as_ptr();
-            let pre_commit_fn = unsafe { (*ptr).pre_commit_fn };
             let name = unsafe { &(*ptr).name };
             ag.index = i;
             ag.name = name.clone();
-            if let Err(err) = pre_commit_fn(ptr, &mut ag).await {
-                errors.push(ErrEntry {
-                    index: i,
-                    name: name.clone(),
-                    err,
-                });
-                break;
+            match panic::AssertUnwindSafe(async {
+                let ptr = ssnnptr.non_null_ptr.as_ptr();
+                let pre_commit_fn = unsafe { (*ptr).pre_commit_fn };
+                pre_commit_fn(ptr, &mut ag).await
+            })
+            .catch_unwind()
+            .await
+            {
+                Ok(Ok(_)) => {}
+                Ok(Err(err)) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err,
+                    });
+                    break;
+                }
+                Err(payload) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err: errs::Err::new(DataConnError::PanicInPreCommit(panic_to_string(
+                            &payload,
+                        ))),
+                    });
+                    first_panic = first_panic.and(Err(payload));
+                    break;
+                }
             }
         }
         ag.join_and_collect_errors_async(&mut errors).await;
@@ -327,31 +354,72 @@ impl DataConnManager {
                 let report = &mut reports[ee.index];
                 report.cause = TxnFailureCause::PreCommitFailure(ee.err.clone());
             }
-            return Err(errs::Err::new(DataConnError::FailToPreCommitDataConn {
-                errors,
-            }));
+            let err = errs::Err::new(DataConnError::FailToPreCommitDataConn { errors });
+            return Err((err, first_panic));
         }
 
         let mut ag = AsyncGroup::new();
         for (i, ssnnptr) in self.vec.iter().flatten().enumerate() {
             let ptr = ssnnptr.non_null_ptr.as_ptr();
-            let is_committed_fn = unsafe { (*ptr).is_committed_fn };
-            if is_committed_fn(ptr) {
-                // Set this alongside the committed state by PreCommit, during the rollback process
-                //report.cause = TxnFailureCause::NoneByCommitted;
-                continue;
-            }
-            let commit_fn = unsafe { (*ptr).commit_fn };
             let name = unsafe { &(*ptr).name };
+            match panic::AssertUnwindSafe(async {
+                let ptr = ssnnptr.non_null_ptr.as_ptr();
+                let is_committed_fn = unsafe { (*ptr).is_committed_fn };
+                is_committed_fn(ptr)
+            })
+            .catch_unwind()
+            .await
+            {
+                Ok(true) => {
+                    // Set this alongside the committed state by IsCommitted, during the rollback
+                    // process
+                    //report.cause = TxnFailureCause::NoneByCommitted;
+                    continue;
+                }
+                Ok(false) => {}
+                Err(payload) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err: errs::Err::new(DataConnError::PanicInIsCommitted(panic_to_string(
+                            &payload,
+                        ))),
+                    });
+                    first_panic = first_panic.and(Err(payload));
+                    break;
+                }
+            };
+
             ag.index = i;
             ag.name = name.clone();
-            if let Err(err) = commit_fn(ptr, &mut ag).await {
-                errors.push(ErrEntry {
-                    index: i,
-                    name: name.clone(),
-                    err,
-                });
-                break;
+            match panic::AssertUnwindSafe(async {
+                let ptr = ssnnptr.non_null_ptr.as_ptr();
+                let commit_fn = unsafe { (*ptr).commit_fn };
+                commit_fn(ptr, &mut ag).await
+            })
+            .catch_unwind()
+            .await
+            {
+                Ok(Ok(_)) => {}
+                Ok(Err(err)) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err,
+                    });
+                    break;
+                }
+                Err(payload) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err: errs::Err::new(DataConnError::PanicInCommit(panic_to_string(
+                            &payload,
+                        ))),
+                    });
+                    first_panic = first_panic.and(Err(payload));
+                    break;
+                }
             }
         }
         ag.join_and_collect_errors_async(&mut errors).await;
@@ -361,9 +429,8 @@ impl DataConnManager {
                 let report = &mut reports[ee.index];
                 report.cause = TxnFailureCause::CommitFailure(ee.err.clone());
             }
-            return Err(errs::Err::new(DataConnError::FailToCommitDataConn {
-                errors,
-            }));
+            let err = errs::Err::new(DataConnError::FailToCommitDataConn { errors });
+            return Err((err, first_panic));
         }
 
         self.committed = true;
@@ -371,17 +438,37 @@ impl DataConnManager {
         let mut ag = AsyncGroup::new();
         for (i, ssnnptr) in self.vec.iter().flatten().enumerate() {
             let ptr = ssnnptr.non_null_ptr.as_ptr();
-            let post_commit_fn = unsafe { (*ptr).post_commit_fn };
             let name = unsafe { &(*ptr).name };
             ag.index = i;
             ag.name = name.clone();
-            if let Err(err) = post_commit_fn(ptr, &mut ag).await {
-                errors.push(ErrEntry {
-                    index: i,
-                    name: name.clone(),
-                    err,
-                });
-                // don't break;
+            match panic::AssertUnwindSafe(async {
+                let ptr = ssnnptr.non_null_ptr.as_ptr();
+                let post_commit_fn = unsafe { (*ptr).post_commit_fn };
+                post_commit_fn(ptr, &mut ag).await
+            })
+            .catch_unwind()
+            .await
+            {
+                Ok(Ok(_)) => {}
+                Ok(Err(err)) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err,
+                    });
+                    // don't break;
+                }
+                Err(payload) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err: errs::Err::new(DataConnError::PanicInPostCommit(panic_to_string(
+                            &payload,
+                        ))),
+                    });
+                    first_panic = first_panic.and(Err(payload));
+                    // don't break;
+                }
             }
         }
         ag.join_and_collect_errors_async(&mut errors).await;
@@ -391,67 +478,92 @@ impl DataConnManager {
                 let report = &mut reports[ee.index];
                 report.cause = TxnFailureCause::PostCommitFailure(ee.err.clone());
             }
-            return Err(errs::Err::new(DataConnError::FailToPostCommitDataConn {
-                errors,
-            }));
+            let err = errs::Err::new(DataConnError::FailToPostCommitDataConn { errors });
+            return Err((err, first_panic));
         }
 
         Ok(())
     }
 
-    pub(crate) async fn rollback_async(&mut self, mut reports: Vec<TxnFailureReport>) {
+    pub(crate) async fn rollback_async(
+        &mut self,
+        mut reports: Vec<TxnFailureReport>,
+    ) -> thread::Result<()> {
         let mut errors = Vec::new();
-
-        let mut first_panic: Option<Box<dyn std::any::Any + std::marker::Send>> = None;
+        let mut first_panic: thread::Result<()> = Ok(());
 
         let mut ag = AsyncGroup::new();
         for (i, ssnnptr) in self.vec.iter().flatten().enumerate() {
-            if let Err(payload) = panic::AssertUnwindSafe(async {
+            let ptr = ssnnptr.non_null_ptr.as_ptr();
+            let name = unsafe { &(*ptr).name };
+            match panic::AssertUnwindSafe(async {
                 let ptr = ssnnptr.non_null_ptr.as_ptr();
-                let report = &mut reports[i];
                 let is_committed_fn = unsafe { (*ptr).is_committed_fn };
-                if is_committed_fn(ptr) {
-                    if let TxnFailureCause::NoneByUncommitted = report.cause {
-                        report.cause = TxnFailureCause::NoneByCommitted;
+                is_committed_fn(ptr)
+            })
+            .catch_unwind()
+            .await
+            {
+                Ok(true) => {
+                    if let TxnFailureCause::NoneByUncommitted = reports[i].cause {
+                        reports[i].cause = TxnFailureCause::NoneByCommitted;
                     }
-                    return;
+                    continue;
                 }
-                if self.committed {
-                    return;
-                }
-                let rollback_fn = unsafe { (*ptr).rollback_fn };
-                let name = unsafe { &(*ptr).name };
-                ag.index = i;
-                ag.name = name.clone();
-                if let Err(err) = rollback_fn(ptr, &mut ag).await {
+                Ok(false) => {}
+                Err(payload) => {
+                    let err = errs::Err::new(DataConnError::PanicInIsCommitted(panic_to_string(
+                        &payload,
+                    )));
                     errors.push(ErrEntry {
                         index: i,
                         name: name.clone(),
                         err,
                     });
-                } else {
-                    report.rollback = TxnFailureRollback::NoneByRolledBack;
+                    first_panic = first_panic.and(Err(payload));
                 }
+            }
+            if self.committed {
+                continue;
+            }
+
+            ag.index = i;
+            ag.name = name.clone();
+            match panic::AssertUnwindSafe(async {
+                let ptr = ssnnptr.non_null_ptr.as_ptr();
+                let rollback_fn = unsafe { (*ptr).rollback_fn };
+                rollback_fn(ptr, &mut ag).await
             })
             .catch_unwind()
             .await
             {
-                let ptr = ssnnptr.non_null_ptr.as_ptr();
-                let name = unsafe { &(*ptr).name };
-                errors.push(ErrEntry {
-                    index: i,
-                    name: name.clone(),
-                    err: errs::Err::new(panic_to_string(&payload)),
-                });
-                let _ = first_panic.get_or_insert(payload);
+                Ok(Ok(_)) => {
+                    reports[i].rollback = TxnFailureRollback::NoneByRolledBack;
+                }
+                Ok(Err(err)) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err,
+                    });
+                }
+                Err(payload) => {
+                    let err =
+                        errs::Err::new(DataConnError::PanicInRollback(panic_to_string(&payload)));
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err,
+                    });
+                    first_panic = first_panic.and(Err(payload));
+                }
             }
         }
         ag.join_and_collect_errors_async(&mut errors).await;
 
         if !errors.is_empty() {
-            for ee in errors.into_iter() {
-                let report = &mut reports[ee.index];
-                report.rollback = TxnFailureRollback::RollbackFailure(ee.err);
+            for ee in errors.into_iter().rev() {
+                reports[ee.index].rollback = TxnFailureRollback::RollbackFailure(ee.err);
             }
         }
 
@@ -459,25 +571,22 @@ impl DataConnManager {
 
         let mut ag = AsyncGroup::new();
         for ssnnptr in self.vec.iter().flatten() {
-            if let Err(payload) = panic::AssertUnwindSafe(async {
+            let reports_clone = Arc::clone(&reports);
+            let thread_result = panic::AssertUnwindSafe(async {
                 let ptr = ssnnptr.non_null_ptr.as_ptr();
                 let on_txn_failure_fn = unsafe { (*ptr).on_txn_failure_fn };
-                on_txn_failure_fn(ptr, &mut ag, reports.clone()).await;
+                on_txn_failure_fn(ptr, &mut ag, reports_clone).await;
             })
             .catch_unwind()
-            .await
-            {
-                let _ = first_panic.get_or_insert(payload);
-            }
+            .await;
+            first_panic = first_panic.and(thread_result);
         }
         ag.join_and_ignore_errors_async().await;
 
-        if let Some(payload) = first_panic {
-            panic::resume_unwind(payload);
-        }
+        first_panic
     }
 
-    pub(crate) fn close(&mut self) {
+    pub(crate) fn close(&mut self) -> thread::Result<()> {
         self.index_map.clear();
         for (i, nm) in self.ordered_names.iter().enumerate() {
             self.index_map.insert(nm.clone(), i);
@@ -487,29 +596,26 @@ impl DataConnManager {
             vec![None; self.ordered_names.len()];
         mem::swap(&mut self.vec, &mut vec);
 
-        let mut first_panic: Option<Box<dyn std::any::Any + std::marker::Send>> = None;
+        let mut first_panic = Ok(());
 
         for ssnnptr in vec.iter().flatten().rev() {
             let ptr = ssnnptr.non_null_ptr.as_ptr();
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
+            let thread_result = panic::catch_unwind(panic::AssertUnwindSafe(|| {
                 let close_fn = unsafe { (*ptr).close_fn };
                 close_fn(ptr);
-            })) {
-                let _ = first_panic.get_or_insert(payload);
-            }
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
+            }));
+            first_panic = first_panic.and(thread_result);
+
+            let thread_result = panic::catch_unwind(panic::AssertUnwindSafe(|| {
                 let drop_fn = unsafe { (*ptr).drop_fn };
                 drop_fn(ptr);
-            })) {
-                let _ = first_panic.get_or_insert(payload);
-            }
+            }));
+            first_panic = first_panic.and(thread_result);
         }
 
         self.committed = false;
 
-        if let Some(payload) = first_panic {
-            panic::resume_unwind(payload);
-        }
+        first_panic
     }
 
     pub(crate) fn abend(&mut self) {
@@ -534,7 +640,7 @@ impl DataConnManager {
 
 impl Drop for DataConnManager {
     fn drop(&mut self) {
-        self.close();
+        let _ = self.close();
     }
 }
 

@@ -2,10 +2,11 @@
 // This program is free software under MIT License.
 // See the file LICENSE in this distribution for more details.
 
-use crate::{DataConn, DataHub, DataHubError, DataSrc, LogicRun, LogicRunner, LogicTxn};
+use crate::panic::panic_to_string;
+use crate::{DataConn, DataHub, DataHubError, DataSrc, ErrEntry, LogicRun, LogicRunner, LogicTxn};
 
-use std::panic;
 use std::sync::Arc;
+use std::{panic, thread};
 
 impl<T: 'static> LogicRunner<T> {
     /// Creates a new `LogicRunner` wrapping the specified [`DataHub`].
@@ -110,17 +111,43 @@ impl<T: 'static> LogicRunner<T> {
 
         self.hub.run.begin()?;
 
-        match panic::catch_unwind(panic::AssertUnwindSafe(|| {
-            let result = logic_fn(&mut self.hub);
-            self.hub.run.end();
-            result
-        })) {
-            Ok(result) => result,
-            Err(payload) => {
-                self.hub.run.abend();
-                panic::resume_unwind(payload);
+        let mut first_panic: thread::Result<()> = Ok(());
+
+        let result = match panic::catch_unwind(panic::AssertUnwindSafe(|| logic_fn(&mut self.hub)))
+        {
+            Ok(Ok(_)) => Ok(()),
+            Ok(Err(err)) => {
+                let mut errors = Vec::new();
+                errors.push(ErrEntry {
+                    index: 0,
+                    name: "LogicRunner#run(logic)".into(),
+                    err,
+                });
+                Err(errs::Err::new(DataHubError::FailToRunLogic { errors }))
             }
+            Err(payload) => {
+                let mut errors = Vec::new();
+                errors.push(ErrEntry {
+                    index: 0,
+                    name: "LogicRunner#run(logic)".into(),
+                    err: errs::Err::new(DataHubError::PanicInLogic(panic_to_string(&payload))),
+                });
+                first_panic = first_panic.and(Err(payload));
+                Err(errs::Err::new(DataHubError::FailToRunLogic { errors }))
+            }
+        };
+
+        if first_panic.is_ok() {
+            let thread_result = self.hub.run.end();
+            first_panic = first_panic.and(thread_result);
         }
+
+        if let Err(payload) = first_panic {
+            self.hub.run.abend();
+            panic::resume_unwind(payload);
+        }
+
+        result
     }
 
     /// Initiates a chained execution of logic functions via [`LogicRun`].
@@ -185,24 +212,60 @@ impl<T: 'static> LogicRunner<T> {
 
         self.hub.run.begin()?;
 
-        match panic::catch_unwind(panic::AssertUnwindSafe(|| {
-            let mut result = logic_fn(&mut self.hub);
-            let mut reports = self.hub.run.new_txn_failure_reports(&result);
-            if result.is_ok() {
-                result = self.hub.run.commit(&mut reports);
-            }
-            if result.is_err() {
-                self.hub.run.rollback(reports);
-            }
-            self.hub.run.end();
-            result
-        })) {
-            Ok(result) => result,
-            Err(payload) => {
-                self.hub.run.abend();
-                panic::resume_unwind(payload);
+        let mut first_panic: thread::Result<()> = Ok(());
+
+        let mut result =
+            match panic::catch_unwind(panic::AssertUnwindSafe(|| logic_fn(&mut self.hub))) {
+                Ok(Ok(_)) => Ok(()),
+                Ok(Err(err)) => {
+                    let mut errors = Vec::new();
+                    errors.push(ErrEntry {
+                        index: 0,
+                        name: "LogicRunner#txn(logic)".into(),
+                        err,
+                    });
+                    Err(errs::Err::new(DataHubError::FailToRunLogic { errors }))
+                }
+                Err(payload) => {
+                    let mut errors = Vec::new();
+                    errors.push(ErrEntry {
+                        index: 0,
+                        name: "LogicRunner#txn(logic)".into(),
+                        err: errs::Err::new(DataHubError::PanicInLogic(panic_to_string(&payload))),
+                    });
+                    first_panic = first_panic.and(Err(payload));
+                    Err(errs::Err::new(DataHubError::FailToRunLogic { errors }))
+                }
+            };
+
+        let mut reports = self.hub.run.new_txn_failure_reports(&result);
+
+        if result.is_ok() {
+            result = match self.hub.run.commit(&mut reports) {
+                Ok(_) => Ok(()),
+                Err((err, thread_result)) => {
+                    first_panic = first_panic.and(thread_result);
+                    Err(err)
+                }
             }
         }
+
+        if result.is_err() {
+            let thread_result = self.hub.run.rollback(reports);
+            first_panic = first_panic.and(thread_result);
+        }
+
+        if first_panic.is_ok() {
+            let thread_result = self.hub.run.end();
+            first_panic = first_panic.and(thread_result);
+        }
+
+        if let Err(payload) = first_panic {
+            self.hub.run.abend();
+            panic::resume_unwind(payload);
+        }
+
+        result
     }
 
     /// Begins a chained execution of logic functions within a transaction boundary

@@ -7,7 +7,7 @@ use crate::tokio::{DataHub, DataHubError, ErrEntry, LogicErrAt, LogicTxn};
 use futures::FutureExt;
 use std::future::Future;
 use std::pin::Pin;
-use std::{mem, panic};
+use std::{mem, panic, thread};
 
 impl<'a, T> LogicTxn<'a, T> {
     pub(crate) async fn new_async(hub: &'a mut DataHub<T>) -> LogicTxn<'a, T> {
@@ -232,45 +232,51 @@ impl<'a, T> LogicTxn<'a, T> {
             return Err(errs::Err::new(DataHubError::AbnormalState));
         }
 
-        match panic::AssertUnwindSafe(async {
-            match self.err {
-                LogicErrAt::Begin { err } => {
-                    self.hub.run.end();
-                    Err(err)
+        match self.err {
+            LogicErrAt::Begin { err } => {
+                if let Err(payload) = self.hub.run.end() {
+                    self.hub.run.abend();
+                    panic::resume_unwind(payload);
                 }
-                LogicErrAt::Run { errors } => {
-                    if errors.is_empty() {
-                        let mut reports = self.hub.run.new_txn_failure_reports(&Ok(()));
-                        let result = self.hub.run.commit_async(&mut reports).await;
-                        if result.is_err() {
-                            self.hub.run.rollback_async(reports).await;
-                        }
-                        self.hub.run.end();
-                        result
-                    } else {
-                        let result = Err(errs::Err::new(DataHubError::FailToRunLogic { errors }));
-                        let reports = self.hub.run.new_txn_failure_reports(&result);
-                        self.hub.run.rollback_async(reports).await;
-                        self.hub.run.end();
-                        result
-                    }
-                }
-                LogicErrAt::Block { errors } => {
-                    let result = Err(errs::Err::new(DataHubError::FailToRunLogic { errors }));
-                    let reports = self.hub.run.new_txn_failure_reports(&result);
-                    self.hub.run.rollback_async(reports).await;
-                    self.hub.run.end();
-                    result
-                }
+                Err(err)
             }
-        })
-        .catch_unwind()
-        .await
-        {
-            Ok(result) => result,
-            Err(payload) => {
-                self.hub.run.abend();
-                panic::resume_unwind(payload);
+            LogicErrAt::Run { errors } => {
+                let mut result: errs::Result<()> = Ok(());
+                let mut first_panic: thread::Result<()> = Ok(());
+                if errors.is_empty() {
+                    let mut reports = self.hub.run.new_txn_failure_reports(&Ok(()));
+                    if let Err((err, thread_result)) = self.hub.run.commit_async(&mut reports).await
+                    {
+                        result = result.and(Err(err));
+                        first_panic = first_panic.and(thread_result);
+                        first_panic = first_panic.and(self.hub.run.rollback_async(reports).await);
+                    }
+                } else {
+                    result = Err(errs::Err::new(DataHubError::FailToRunLogic { errors }));
+                    let reports = self.hub.run.new_txn_failure_reports(&result);
+                    first_panic = first_panic.and(self.hub.run.rollback_async(reports).await);
+                }
+                if first_panic.is_ok() {
+                    first_panic = first_panic.and(self.hub.run.end());
+                }
+                if let Err(payload) = first_panic {
+                    self.hub.run.abend();
+                    panic::resume_unwind(payload);
+                }
+                result
+            }
+            LogicErrAt::Block { errors } => {
+                let result = Err(errs::Err::new(DataHubError::FailToRunLogic { errors }));
+                let reports = self.hub.run.new_txn_failure_reports(&result);
+                let mut first_panic = self.hub.run.rollback_async(reports).await;
+                if first_panic.is_ok() {
+                    first_panic = first_panic.and(self.hub.run.end());
+                }
+                if let Err(payload) = first_panic {
+                    self.hub.run.abend();
+                    panic::resume_unwind(payload);
+                }
+                result
             }
         }
     }

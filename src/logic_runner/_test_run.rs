@@ -162,8 +162,13 @@ fn test_run_but_failed_to_run_logic() {
                 .push("Run the logic but failed".to_string());
             Err(errs::Err::new("logic error".to_string()))
         }) {
-            match err.reason::<String>() {
-                Ok(s) => assert_eq!(s, "logic error"),
+            match err.reason::<DataHubError>() {
+                Ok(DataHubError::FailToRunLogic { errors }) => {
+                    assert_eq!(errors.len(), 1);
+                    assert_eq!(errors[0].index, 0);
+                    assert_eq!(errors[0].name, "LogicRunner#run(logic)".into());
+                    assert_eq!(errors[0].err.reason::<String>().unwrap(), "logic error");
+                }
                 _ => panic!("{err:?}"),
             }
         } else {
