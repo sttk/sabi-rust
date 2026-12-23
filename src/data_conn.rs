@@ -459,6 +459,7 @@ impl DataConnManager {
             let ptr = ssnnptr.non_null_ptr.as_ptr();
             let name = unsafe { &(*ptr).name };
 
+            let mut is_committed_result = Ok(());
             let is_committed_fn = unsafe { (*ptr).is_committed_fn };
             match panic::catch_unwind(panic::AssertUnwindSafe(|| is_committed_fn(ptr))) {
                 Ok(true) => {
@@ -472,11 +473,7 @@ impl DataConnManager {
                     let err = errs::Err::new(DataConnError::PanicInIsCommitted(panic_to_string(
                         &payload,
                     )));
-                    errors.push(ErrEntry {
-                        index: i,
-                        name: name.clone(),
-                        err,
-                    });
+                    is_committed_result = Err(err);
                     first_panic = first_panic.and(Err(payload));
                 }
             }
@@ -489,7 +486,7 @@ impl DataConnManager {
             ag.name = name.clone();
             match panic::catch_unwind(panic::AssertUnwindSafe(|| rollback_fn(ptr, &mut ag))) {
                 Ok(Ok(_)) => {
-                    reports[i].rollback = TxnFailureRollback::NoneByRolledBack;
+                    reports[i].rollback = TxnFailureRollback::NoneByRolledBack(is_committed_result);
                 }
                 Ok(Err(err)) => {
                     errors.push(ErrEntry {

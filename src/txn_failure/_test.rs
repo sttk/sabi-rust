@@ -39,7 +39,7 @@ fn test_cause_is_none_by_uncommitted_and_rollback_is_none_by_rolled_back() {
         data_conn_name: "foo".into(),
         data_conn_type: "A::B::C",
         cause: NoneByUncommitted,
-        rollback: NoneByRolledBack,
+        rollback: NoneByRolledBack(Ok(())),
     };
 
     assert!(!report.is_cause_of_failure());
@@ -82,7 +82,7 @@ fn test_cause_is_none_by_committed_and_rollback_is_none_by_rolled_back() {
         data_conn_name: "foo".into(),
         data_conn_type: "A::B::C",
         cause: TxnFailureCause::NoneByCommitted,
-        rollback: TxnFailureRollback::NoneByRolledBack,
+        rollback: TxnFailureRollback::NoneByRolledBack(Ok(())),
     };
 
     assert!(!report.is_cause_of_failure());
@@ -125,7 +125,7 @@ fn test_cause_is_logic_failure_and_rollback_is_none_by_rolled_back() {
         data_conn_name: "foo".into(),
         data_conn_type: "A::B::C",
         cause: LogicFailure(errs::Err::new("fail")),
-        rollback: NoneByRolledBack,
+        rollback: NoneByRolledBack(Ok(())),
     };
 
     assert!(!report.is_cause_of_failure());
@@ -170,7 +170,7 @@ fn test_cause_is_pre_commit_failure_and_rollback_is_none_by_rolled_back() {
         data_conn_name: "foo".into(),
         data_conn_type: "A::B::C",
         cause: PreCommitFailure(errs::Err::new("fail")),
-        rollback: NoneByRolledBack,
+        rollback: NoneByRolledBack(Ok(())),
     };
 
     assert!(report.is_cause_of_failure());
@@ -215,7 +215,7 @@ fn test_cause_is_commit_failure_and_rollback_is_none_by_rolled_back() {
         data_conn_name: "foo".into(),
         data_conn_type: "A::B::C",
         cause: CommitFailure(errs::Err::new("fail")),
-        rollback: NoneByRolledBack,
+        rollback: NoneByRolledBack(Ok(())),
     };
 
     assert!(report.is_cause_of_failure());
@@ -263,7 +263,7 @@ fn test_cause_is_post_commit_failure_and_rollback_is_none_by_rolled_back() {
         data_conn_name: "foo".into(),
         data_conn_type: "A::B::C",
         cause: PostCommitFailure(errs::Err::new("fail")),
-        rollback: NoneByRolledBack,
+        rollback: NoneByRolledBack(Ok(())),
     };
 
     assert!(report.is_cause_of_failure());
