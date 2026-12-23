@@ -12,11 +12,14 @@ pub(crate) enum Fail {
     PreCommit,
     PostCommit,
     Rollback,
+
     PreCommitBecomeCommitted,
     CreateDataConn,
+
     SetupPanicked,
     CommitPanicked,
     PreCommitPanicked,
+    IsCommittedPanicked,
     PostCommitPanicked,
     RollbackPanicked,
     OnTxnFailurePanicked,
@@ -134,6 +137,9 @@ impl DataConn for SyncDataConn {
     }
 
     fn is_committed(&self) -> bool {
+        if self.fail == Fail::IsCommittedPanicked {
+            panic!("is_committed panicked");
+        }
         self.committed.load(Ordering::Acquire)
     }
 

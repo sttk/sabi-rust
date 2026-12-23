@@ -53,27 +53,27 @@ impl TxnFailureReport {
 
         match (&self.cause, &self.rollback) {
             (NoneByUncommitted, NoneByNotRolledBack) => InvestigateBecauseImpossible,
-            (NoneByUncommitted, NoneByRolledBack) => RerunLogicAndCommit,
+            (NoneByUncommitted, NoneByRolledBack(_)) => RerunLogicAndCommit,
             (NoneByUncommitted, RollbackFailure(_)) => ResolveCauseAndInconsistency,
 
             (NoneByCommitted, NoneByNotRolledBack) => NoActionRequired,
-            (NoneByCommitted, NoneByRolledBack) => InvestigateBecauseImpossible,
+            (NoneByCommitted, NoneByRolledBack(_)) => InvestigateBecauseImpossible,
             (NoneByCommitted, RollbackFailure(_)) => InvestigateBecauseImpossible,
 
             (LogicFailure(_), NoneByNotRolledBack) => InvestigateBecauseImpossible,
-            (LogicFailure(_), NoneByRolledBack) => ResolveCauseThenRerunLogicAndCommit,
+            (LogicFailure(_), NoneByRolledBack(_)) => ResolveCauseThenRerunLogicAndCommit,
             (LogicFailure(_), RollbackFailure(_)) => ResolveCauseAndInconsistency,
 
             (PreCommitFailure(_), NoneByNotRolledBack) => InvestigateBecauseImpossible,
-            (PreCommitFailure(_), NoneByRolledBack) => ResolveCauseThenRerunLogicAndCommit,
+            (PreCommitFailure(_), NoneByRolledBack(_)) => ResolveCauseThenRerunLogicAndCommit,
             (PreCommitFailure(_), RollbackFailure(_)) => ResolveCauseAndInconsistency,
 
             (CommitFailure(_), NoneByNotRolledBack) => InvestigateBecauseImpossible,
-            (CommitFailure(_), NoneByRolledBack) => ResolveCauseThenRerunLogicAndCommit,
+            (CommitFailure(_), NoneByRolledBack(_)) => ResolveCauseThenRerunLogicAndCommit,
             (CommitFailure(_), RollbackFailure(_)) => ResolveCauseAndInconsistency,
 
             (PostCommitFailure(_), NoneByNotRolledBack) => ResolveCauseThenRerunPostCommit,
-            (PostCommitFailure(_), NoneByRolledBack) => InvestigateBecauseImpossible,
+            (PostCommitFailure(_), NoneByRolledBack(_)) => InvestigateBecauseImpossible,
             (PostCommitFailure(_), RollbackFailure(_)) => InvestigateBecauseImpossible,
         }
     }
@@ -93,27 +93,27 @@ impl TxnFailureReport {
 
         match (&self.cause, &self.rollback) {
             (NoneByUncommitted, NoneByNotRolledBack) => InvestigateBecauseImpossible,
-            (NoneByUncommitted, NoneByRolledBack) => NoActionRequired,
+            (NoneByUncommitted, NoneByRolledBack(_)) => NoActionRequired,
             (NoneByUncommitted, RollbackFailure(_)) => ResolveCauseAndInconsistency,
 
             (NoneByCommitted, NoneByNotRolledBack) => ManualRollbackRequired,
-            (NoneByCommitted, NoneByRolledBack) => InvestigateBecauseImpossible,
+            (NoneByCommitted, NoneByRolledBack(_)) => InvestigateBecauseImpossible,
             (NoneByCommitted, RollbackFailure(_)) => InvestigateBecauseImpossible,
 
             (LogicFailure(_), NoneByNotRolledBack) => InvestigateBecauseImpossible,
-            (LogicFailure(_), NoneByRolledBack) => NoActionRequired,
+            (LogicFailure(_), NoneByRolledBack(_)) => NoActionRequired,
             (LogicFailure(_), RollbackFailure(_)) => ResolveCauseAndInconsistency,
 
             (PreCommitFailure(_), NoneByNotRolledBack) => InvestigateBecauseImpossible,
-            (PreCommitFailure(_), NoneByRolledBack) => NoActionRequired,
+            (PreCommitFailure(_), NoneByRolledBack(_)) => NoActionRequired,
             (PreCommitFailure(_), RollbackFailure(_)) => ResolveCauseAndInconsistency,
 
             (CommitFailure(_), NoneByNotRolledBack) => InvestigateBecauseImpossible,
-            (CommitFailure(_), NoneByRolledBack) => NoActionRequired,
+            (CommitFailure(_), NoneByRolledBack(_)) => NoActionRequired,
             (CommitFailure(_), RollbackFailure(_)) => ResolveCauseAndInconsistency,
 
             (PostCommitFailure(_), NoneByNotRolledBack) => ManualRollbackRequired,
-            (PostCommitFailure(_), NoneByRolledBack) => InvestigateBecauseImpossible,
+            (PostCommitFailure(_), NoneByRolledBack(_)) => InvestigateBecauseImpossible,
             (PostCommitFailure(_), RollbackFailure(_)) => InvestigateBecauseImpossible,
         }
     }

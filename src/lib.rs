@@ -153,7 +153,7 @@ pub enum TxnFailureCause {
 #[derive(Debug)]
 pub enum TxnFailureRollback {
     /// The rollback completed successfully.
-    NoneByRolledBack,
+    NoneByRolledBack(errs::Result<()>),
     /// Rollback was not executed (or not needed).
     NoneByNotRolledBack,
     /// An error occurred during the rollback operation ([`DataConn::rollback`]).
