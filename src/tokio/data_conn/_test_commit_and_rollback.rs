@@ -1,6 +1,6 @@
-use crate::_test_utils::black_out_line_no_in_slice;
 use super::_test_doubles::*;
 use super::*;
+use crate::_test_utils::black_out_line_no_in_slice;
 use std::panic::panic_any;
 use std::ptr;
 use std::sync::{Arc, Mutex};

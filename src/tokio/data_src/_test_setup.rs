@@ -1,7 +1,7 @@
 use super::_test_doubles::*;
 use super::*;
-use crate::tokio::data_conn::_test_doubles::*;
 use crate::_test_utils::black_out_line_no_in_str;
+use crate::tokio::data_conn::_test_doubles::*;
 
 #[tokio::test]
 async fn test_of_setup_async_and_ok() {
