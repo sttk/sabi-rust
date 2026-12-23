@@ -117,21 +117,19 @@ impl<T: 'static> LogicRunner<T> {
         {
             Ok(Ok(_)) => Ok(()),
             Ok(Err(err)) => {
-                let mut errors = Vec::new();
-                errors.push(ErrEntry {
+                let errors = vec![ErrEntry {
                     index: 0,
                     name: "LogicRunner#run(logic)".into(),
                     err,
-                });
+                }];
                 Err(errs::Err::new(DataHubError::FailToRunLogic { errors }))
             }
             Err(payload) => {
-                let mut errors = Vec::new();
-                errors.push(ErrEntry {
+                let errors = vec![ErrEntry {
                     index: 0,
                     name: "LogicRunner#run(logic)".into(),
                     err: errs::Err::new(DataHubError::PanicInLogic(panic_to_string(&payload))),
-                });
+                }];
                 first_panic = first_panic.and(Err(payload));
                 Err(errs::Err::new(DataHubError::FailToRunLogic { errors }))
             }
@@ -218,21 +216,19 @@ impl<T: 'static> LogicRunner<T> {
             match panic::catch_unwind(panic::AssertUnwindSafe(|| logic_fn(&mut self.hub))) {
                 Ok(Ok(_)) => Ok(()),
                 Ok(Err(err)) => {
-                    let mut errors = Vec::new();
-                    errors.push(ErrEntry {
+                    let errors = vec![ErrEntry {
                         index: 0,
                         name: "LogicRunner#txn(logic)".into(),
                         err,
-                    });
+                    }];
                     Err(errs::Err::new(DataHubError::FailToRunLogic { errors }))
                 }
                 Err(payload) => {
-                    let mut errors = Vec::new();
-                    errors.push(ErrEntry {
+                    let errors = vec![ErrEntry {
                         index: 0,
                         name: "LogicRunner#txn(logic)".into(),
                         err: errs::Err::new(DataHubError::PanicInLogic(panic_to_string(&payload))),
-                    });
+                    }];
                     first_panic = first_panic.and(Err(payload));
                     Err(errs::Err::new(DataHubError::FailToRunLogic { errors }))
                 }

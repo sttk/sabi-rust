@@ -1,7 +1,7 @@
 use super::_test_doubles::*;
 use super::*;
-use crate::data_conn::_test_doubles::*;
 use crate::_test_utils::black_out_line_no_in_str;
+use crate::data_conn::_test_doubles::*;
 
 use std::sync::{Arc, Mutex};
 

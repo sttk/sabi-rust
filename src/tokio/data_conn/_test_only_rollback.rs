@@ -1,8 +1,8 @@
 use super::_test_doubles::*;
 use super::*;
+use crate::_test_utils::black_out_line_no_in_slice;
 use std::ptr;
 use std::sync::{Arc, Mutex};
-use crate::_test_utils::black_out_line_no_in_slice;
 
 #[tokio::test]
 async fn test_only_rollback_and_first_is_sync() {
