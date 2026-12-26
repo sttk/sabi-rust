@@ -11,7 +11,11 @@ use std::{mem, panic, thread};
 
 impl<'a, T> LogicTxn<'a, T> {
     pub(crate) async fn new_async(hub: &'a mut DataHub<T>) -> LogicTxn<'a, T> {
-        if let Err(err) = hub.run.begin_async().await {
+        if let Err((err, thread_result)) = hub.run.begin_async().await {
+            if let Err(payload) = thread_result {
+                hub.run.abend();
+                panic::resume_unwind(payload);
+            }
             Self {
                 hub,
                 err: LogicErrAt::Begin { err },

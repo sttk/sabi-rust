@@ -2,6 +2,7 @@
 // This program is free software under MIT License.
 // See the file LICENSE in this distribution for more details.
 
+use crate::panic::panic_to_string;
 use crate::{
     AsyncGroup, DataConn, DataConnContainer, DataSrc, DataSrcContainer, DataSrcManager, ErrEntry,
     SendSyncNonNull,
@@ -9,7 +10,7 @@ use crate::{
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::{any, mem, panic, ptr};
+use std::{any, mem, panic, ptr, thread};
 
 /// Error type representing failures during [`DataSrc`] registration, initialization, or
 /// connection creation.
@@ -57,6 +58,9 @@ pub enum DataSrcError {
         /// Expected type name of the data connection.
         data_conn_type: &'static str,
     },
+
+    /// Indicates that a panic occurred in the setup phase of a data coneciton.
+    PanicInSetup(String),
 }
 
 // NOTE: Uses the thin-pointer approach (#[repr(C)] + function pointers).
@@ -174,7 +178,7 @@ impl DataSrcManager {
         self.vec_unready.push(SendSyncNonNull::new(ptr));
     }
 
-    pub(crate) fn remove(&mut self, name: impl AsRef<str>) {
+    pub(crate) fn remove(&mut self, name: impl AsRef<str>) -> thread::Result<()> {
         let extracted_vec: Vec<_> = self
             .vec_ready
             .extract_if(.., |ssnnptr| {
@@ -182,7 +186,7 @@ impl DataSrcManager {
             })
             .collect();
 
-        let mut first_panic: Option<Box<dyn std::any::Any + std::marker::Send>> = None;
+        let mut first_panic: thread::Result<()> = Ok(());
 
         for ssnnptr in extracted_vec.iter().rev() {
             let ptr = ssnnptr.non_null_ptr.as_ptr();
@@ -190,13 +194,13 @@ impl DataSrcManager {
                 let close_fn = unsafe { (*ptr).close_fn };
                 close_fn(ptr);
             })) {
-                let _ = first_panic.get_or_insert(payload);
+                first_panic = first_panic.and(Err(payload));
             }
             if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
                 let drop_fn = unsafe { (*ptr).drop_fn };
                 drop_fn(ptr);
             })) {
-                let _ = first_panic.get_or_insert(payload);
+                first_panic = first_panic.and(Err(payload));
             }
         }
 
@@ -213,17 +217,15 @@ impl DataSrcManager {
                 let drop_fn = unsafe { (*ptr).drop_fn };
                 drop_fn(ptr);
             })) {
-                let _ = first_panic.get_or_insert(payload);
+                first_panic = first_panic.and(Err(payload));
             }
         }
 
-        if let Some(payload) = first_panic {
-            panic::resume_unwind(payload);
-        }
+        first_panic
     }
 
-    pub(crate) fn close(&mut self) {
-        let mut first_panic: Option<Box<dyn any::Any + Send>> = None;
+    pub(crate) fn close(&mut self) -> thread::Result<()> {
+        let mut first_panic: thread::Result<()> = Ok(());
 
         let vec = mem::take(&mut self.vec_ready);
         for ssnnptr in vec.into_iter().rev() {
@@ -232,13 +234,13 @@ impl DataSrcManager {
                 let close_fn = unsafe { (*ptr).close_fn };
                 close_fn(ptr);
             })) {
-                let _ = first_panic.get_or_insert(payload);
+                first_panic = first_panic.and(Err(payload));
             }
             if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
                 let drop_fn = unsafe { (*ptr).drop_fn };
                 drop_fn(ptr);
             })) {
-                let _ = first_panic.get_or_insert(payload);
+                first_panic = first_panic.and(Err(payload));
             }
         }
         let vec = mem::take(&mut self.vec_unready);
@@ -248,16 +250,14 @@ impl DataSrcManager {
                 let drop_fn = unsafe { (*ptr).drop_fn };
                 drop_fn(ptr);
             })) {
-                let _ = first_panic.get_or_insert(payload);
+                first_panic = first_panic.and(Err(payload));
             }
         }
 
-        if let Some(payload) = first_panic {
-            panic::resume_unwind(payload);
-        }
+        first_panic
     }
 
-    fn close_on_panic(&mut self, indices: &[usize]) {
+    pub(crate) fn close_on_panic(&mut self, indices: &[usize]) {
         self.is_abnormal = true;
 
         for &idx in indices.iter().rev() {
@@ -293,21 +293,26 @@ impl DataSrcManager {
         }
     }
 
-    pub(crate) fn setup(&mut self, errors: &mut Vec<ErrEntry>) {
+    pub(crate) fn setup(&mut self, errors: &mut Vec<ErrEntry>) -> thread::Result<()> {
         if self.vec_unready.is_empty() {
-            return;
+            return Ok(());
         }
 
-        let mut ag = AsyncGroup::new();
+        let mut first_panic: thread::Result<()> = Ok(());
 
-        let setup_panic = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-            for (i, ssnnptr) in self.vec_unready.iter().enumerate() {
-                let ptr = ssnnptr.non_null_ptr.as_ptr();
-                let setup_fn = unsafe { (*ptr).setup_fn };
-                let name = unsafe { &(*ptr).name };
-                ag.index = i;
-                ag.name = name.clone();
-                if let Err(err) = setup_fn(ptr, &mut ag) {
+        let mut ag = AsyncGroup::new();
+        let mut n_done = 0;
+
+        for (i, ssnnptr) in self.vec_unready.iter().enumerate() {
+            n_done += 1;
+            let ptr = ssnnptr.non_null_ptr.as_ptr();
+            let setup_fn = unsafe { (*ptr).setup_fn };
+            let name = unsafe { &(*ptr).name };
+            ag.index = i;
+            ag.name = name.clone();
+            match panic::catch_unwind(panic::AssertUnwindSafe(|| setup_fn(ptr, &mut ag))) {
+                Ok(Ok(_)) => {}
+                Ok(Err(err)) => {
                     errors.push(ErrEntry {
                         index: i,
                         name: name.clone(),
@@ -315,37 +320,46 @@ impl DataSrcManager {
                     });
                     break;
                 }
-            }
-        }));
-
-        let n_done = ag.index + 1;
-        ag.join_and_collect_errors(errors);
-
-        match setup_panic {
-            Ok(()) => {
-                if errors.is_empty() {
-                    self.vec_ready.append(&mut self.vec_unready);
-                } else {
-                    for ssnnptr in self.vec_unready[0..n_done].iter().rev() {
-                        let _ = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                            let ptr = ssnnptr.non_null_ptr.as_ptr();
-                            let close_fn = unsafe { (*ptr).close_fn };
-                            close_fn(ptr);
-                        }));
-                    }
+                Err(payload) => {
+                    errors.push(ErrEntry {
+                        index: i,
+                        name: name.clone(),
+                        err: errs::Err::new(DataSrcError::PanicInSetup(panic_to_string(&payload))),
+                    });
+                    first_panic = first_panic.and(Err(payload));
+                    break;
                 }
             }
-            Err(setup_payload) => {
-                let indices: Vec<usize> = (0..n_done).collect();
-                self.close_on_panic(&indices);
-                panic::resume_unwind(setup_payload);
+        }
+
+        ag.join_and_collect_errors(errors);
+
+        if errors.is_empty() {
+            self.vec_ready.append(&mut self.vec_unready);
+            return Ok(());
+        }
+
+        for ssnnptr in self.vec_unready[0..n_done].iter().rev() {
+            let ptr = ssnnptr.non_null_ptr.as_ptr();
+            let close_fn = unsafe { (*ptr).close_fn };
+            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| close_fn(ptr))) {
+                first_panic = first_panic.and(Err(payload));
             }
         }
+
+        if first_panic.is_err() {
+            self.close_on_panic(&[]);
+        }
+        first_panic
     }
 
-    pub(crate) fn setup_with_order(&mut self, names: &[&str], errors: &mut Vec<ErrEntry>) {
+    pub(crate) fn setup_with_order(
+        &mut self,
+        names: &[&str],
+        errors: &mut Vec<ErrEntry>,
+    ) -> thread::Result<()> {
         if self.vec_unready.is_empty() {
-            return;
+            return Ok(());
         }
 
         let mut index_map: HashMap<&str, usize> = HashMap::with_capacity(names.len());
@@ -367,20 +381,23 @@ impl DataSrcManager {
             }
         }
 
+        let mut first_panic: thread::Result<()> = Ok(());
+
         let mut ag = AsyncGroup::new();
         let mut n_done = 0;
 
-        let setup_panic = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-            for vec_index_opt in ordered_indexes.iter() {
-                n_done += 1;
-                if let Some(vec_index) = vec_index_opt {
-                    let ssnnptr = &self.vec_unready[*vec_index];
-                    let ptr = ssnnptr.non_null_ptr.as_ptr();
-                    let setup_fn = unsafe { (*ptr).setup_fn };
-                    let name = unsafe { &(*ptr).name };
-                    ag.index = *vec_index;
-                    ag.name = name.clone();
-                    if let Err(err) = setup_fn(ptr, &mut ag) {
+        for vec_index_opt in ordered_indexes.iter() {
+            n_done += 1;
+            if let Some(vec_index) = vec_index_opt {
+                let ssnnptr = &self.vec_unready[*vec_index];
+                let ptr = ssnnptr.non_null_ptr.as_ptr();
+                let setup_fn = unsafe { (*ptr).setup_fn };
+                let name = unsafe { &(*ptr).name };
+                ag.index = *vec_index;
+                ag.name = name.clone();
+                match panic::catch_unwind(panic::AssertUnwindSafe(|| setup_fn(ptr, &mut ag))) {
+                    Ok(Ok(_)) => {}
+                    Ok(Err(err)) => {
                         errors.push(ErrEntry {
                             index: *vec_index,
                             name: name.clone(),
@@ -388,42 +405,47 @@ impl DataSrcManager {
                         });
                         break;
                     }
+                    Err(payload) => {
+                        errors.push(ErrEntry {
+                            index: *vec_index,
+                            name: name.clone(),
+                            err: errs::Err::new(DataSrcError::PanicInSetup(panic_to_string(
+                                &payload,
+                            ))),
+                        });
+                        first_panic = first_panic.and(Err(payload));
+                        break;
+                    }
                 }
             }
-        }));
+        }
 
         ag.join_and_collect_errors(errors);
 
-        match setup_panic {
-            Ok(()) => {
-                if errors.is_empty() {
-                    let old_unready = mem::take(&mut self.vec_unready);
-                    // Maximizing performance by pre-allocating the required capacity.
-                    self.vec_ready
-                        .reserve(ordered_indexes.iter().flatten().count());
-                    for vec_index in ordered_indexes.iter().flatten() {
-                        self.vec_ready.push(old_unready[*vec_index]);
-                    }
-                } else {
-                    for vec_index in ordered_indexes.iter().take(n_done).flatten().rev() {
-                        let ssnnptr = &self.vec_unready[*vec_index];
-                        let _ = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                            let ptr = ssnnptr.non_null_ptr.as_ptr();
-                            let close_fn = unsafe { (*ptr).close_fn };
-                            close_fn(ptr);
-                        }));
-                    }
-                }
+        if errors.is_empty() {
+            let old_unready = mem::take(&mut self.vec_unready);
+            // Maximizing performance by pre-allocating the required capacity.
+            self.vec_ready
+                .reserve(ordered_indexes.iter().flatten().count());
+            for vec_index in ordered_indexes.iter().flatten() {
+                self.vec_ready.push(old_unready[*vec_index]);
             }
-            Err(setup_payload) => {
-                let indices: Vec<usize> = ordered_indexes[0..n_done]
-                    .iter()
-                    .filter_map(|o| *o)
-                    .collect();
-                self.close_on_panic(&indices);
-                panic::resume_unwind(setup_payload);
+            return Ok(());
+        }
+
+        for vec_index in ordered_indexes.iter().take(n_done).flatten().rev() {
+            let ssnnptr = &self.vec_unready[*vec_index];
+            let ptr = ssnnptr.non_null_ptr.as_ptr();
+            let close_fn = unsafe { (*ptr).close_fn };
+            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| close_fn(ptr))) {
+                first_panic = first_panic.and(Err(payload));
             }
         }
+
+        if first_panic.is_err() {
+            self.close_on_panic(&[]);
+        }
+        first_panic
     }
 
     pub(crate) fn copy_ds_ready_to_map(&self, index_map: &mut HashMap<Arc<str>, (bool, usize)>) {
@@ -475,7 +497,7 @@ impl DataSrcManager {
 
 impl Drop for DataSrcManager {
     fn drop(&mut self) {
-        self.close();
+        let _ = self.close();
     }
 }
 

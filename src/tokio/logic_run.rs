@@ -12,7 +12,11 @@ use std::{mem, panic};
 impl<'a, A: AsDataHub> LogicRun<'a, A> {
     pub(crate) async fn new_async(hub: &'a mut A, nested: bool) -> LogicRun<'a, A> {
         if !nested {
-            if let Err(err) = hub.as_hub().run.begin_async().await {
+            if let Err((err, thread_result)) = hub.as_hub().run.begin_async().await {
+                if let Err(payload) = thread_result {
+                    hub.as_hub().run.abend();
+                    panic::resume_unwind(payload);
+                }
                 return Self {
                     hub,
                     err: LogicErrAt::Begin { err },

@@ -13,7 +13,7 @@ use setup_read_cleanup::{PhasedCellAsync, PhasedError, PhasedErrorKind};
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::{any, ptr};
+use std::{any, panic, ptr};
 use tokio::sync::Mutex;
 
 pub(crate) static DS_MANAGER: PhasedCellAsync<DataSrcManager> =
@@ -24,7 +24,7 @@ const NOOP: fn(&mut DataSrcManager) -> Result<(), PhasedError> = |_| Ok(());
 impl Drop for AutoShutdown {
     fn drop(&mut self) {
         let _ = DS_MANAGER.force_to_cleanup(|ds_m| {
-            ds_m.close();
+            let _ = ds_m.close();
             Ok::<(), PhasedError>(())
         });
     }
@@ -88,7 +88,9 @@ pub(crate) async fn setup_async() -> errs::Result<AutoShutdown> {
             let errors_for_future = Arc::clone(&errors_for_closure);
             Box::pin(async move {
                 let mut lock = errors_for_future.lock().await;
-                ds_m.setup_async(&mut lock).await;
+                if let Err(payload) = ds_m.setup_async(&mut lock).await {
+                    panic::resume_unwind(payload);
+                }
                 Ok::<(), PhasedError>(())
             })
         })
@@ -121,7 +123,9 @@ pub(crate) async fn setup_with_order_async(names: &'static [&str]) -> errs::Resu
             let errors_for_future = Arc::clone(&errors_for_closure);
             Box::pin(async move {
                 let mut lock = errors_for_future.lock().await;
-                ds_m.setup_with_order_async(names, &mut lock).await;
+                if let Err(payload) = ds_m.setup_with_order_async(names, &mut lock).await {
+                    panic::resume_unwind(payload);
+                }
                 Ok::<(), PhasedError>(())
             })
         })
@@ -141,25 +145,6 @@ pub(crate) async fn setup_with_order_async(names: &'static [&str]) -> errs::Resu
         Err(errs::Err::new(DataSrcError::FailToSetupGlobalDataSrcs {
             errors,
         }))
-    }
-}
-
-pub(crate) fn copy_global_data_srcs_to_map(index_map: &mut HashMap<Arc<str>, (bool, usize)>) {
-    if let Ok(ds_m) = DS_MANAGER.read_relaxed() {
-        ds_m.copy_ds_ready_to_map(index_map);
-    } else if (match DS_MANAGER.force_to_read(NOOP) {
-        Ok(_) => Ok(()),
-        Err(e) => match e.kind() {
-            PhasedErrorKind::PhaseIsAlreadyCleanup => Ok(()),
-            PhasedErrorKind::DuringTransitionToRead => Ok(()),
-            _ => Err(()),
-        },
-    })
-    .is_ok()
-    {
-        if let Ok(ds_m) = DS_MANAGER.read_relaxed() {
-            ds_m.copy_ds_ready_to_map(index_map);
-        }
     }
 }
 
@@ -186,6 +171,25 @@ impl StaticDataSrcRegistration {
     }
 }
 inventory::collect!(StaticDataSrcRegistration);
+
+pub(crate) fn copy_global_data_srcs_to_map(index_map: &mut HashMap<Arc<str>, (bool, usize)>) {
+    if let Ok(ds_m) = DS_MANAGER.read_relaxed() {
+        ds_m.copy_ds_ready_to_map(index_map);
+    } else if (match DS_MANAGER.force_to_read(NOOP) {
+        Ok(_) => Ok(()),
+        Err(e) => match e.kind() {
+            PhasedErrorKind::PhaseIsAlreadyCleanup => Ok(()),
+            PhasedErrorKind::DuringTransitionToRead => Ok(()),
+            _ => Err(()),
+        },
+    })
+    .is_ok()
+    {
+        if let Ok(ds_m) = DS_MANAGER.read_relaxed() {
+            ds_m.copy_ds_ready_to_map(index_map);
+        }
+    }
+}
 
 pub(crate) async fn create_data_conn_from_global_data_src_async<C>(
     index: usize,

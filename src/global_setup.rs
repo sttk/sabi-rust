@@ -11,7 +11,7 @@ use setup_read_cleanup::{PhasedCell, PhasedError, PhasedErrorKind};
 
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::{any, ptr};
+use std::{any, panic, ptr};
 
 pub(crate) static DS_MANAGER: PhasedCell<DataSrcManager> =
     PhasedCell::new(DataSrcManager::new(false));
@@ -22,7 +22,9 @@ impl Drop for AutoShutdown {
     fn drop(&mut self) {
         let _ = DS_MANAGER.transition_to_cleanup(NOOP);
         match DS_MANAGER.get_mut_unlocked() {
-            Ok(ds_m) => ds_m.close(),
+            Ok(ds_m) => {
+                let _ = ds_m.close();
+            }
             Err(e) => {
                 eprintln!("ERROR(sabi): Fail to close and drop global DataSrc(s): {e:?}");
             }
@@ -63,11 +65,13 @@ fn collect_static_data_src_containers(dsm: &mut DataSrcManager) {
 
 pub(crate) fn setup() -> errs::Result<AutoShutdown> {
     let mut errors = Vec::new();
-    let em = &mut errors;
+    let emap = &mut errors;
 
-    if let Err(e) = DS_MANAGER.transition_to_read(move |dsm| {
-        collect_static_data_src_containers(dsm);
-        dsm.setup(em);
+    if let Err(e) = DS_MANAGER.transition_to_read(move |dsmgr| {
+        collect_static_data_src_containers(dsmgr);
+        if let Err(payload) = dsmgr.setup(emap) {
+            panic::resume_unwind(payload);
+        }
         Ok::<(), PhasedError>(())
     }) {
         if e.kind() == PhasedErrorKind::DuringTransitionToRead {
@@ -86,11 +90,13 @@ pub(crate) fn setup() -> errs::Result<AutoShutdown> {
 
 pub(crate) fn setup_with_order(names: &[&str]) -> errs::Result<AutoShutdown> {
     let mut errors = Vec::new();
-    let em = &mut errors;
+    let emap = &mut errors;
 
-    if let Err(e) = DS_MANAGER.transition_to_read(move |dsm| {
-        collect_static_data_src_containers(dsm);
-        dsm.setup_with_order(names, em);
+    if let Err(e) = DS_MANAGER.transition_to_read(move |dsmgr| {
+        collect_static_data_src_containers(dsmgr);
+        if let Err(payload) = dsmgr.setup_with_order(names, emap) {
+            panic::resume_unwind(payload);
+        }
         Ok::<(), PhasedError>(())
     }) {
         if e.kind() == PhasedErrorKind::DuringTransitionToRead {

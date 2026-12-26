@@ -21,7 +21,7 @@ async fn test_of_setup_async_and_ok() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager.setup_async(&mut vec).await;
+        assert!(manager.setup_async(&mut vec).await.is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -64,7 +64,7 @@ async fn test_of_setup_but_error() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager.setup_async(&mut vec).await;
+        assert!(manager.setup_async(&mut vec).await.is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 3);
@@ -99,9 +99,10 @@ async fn setup_with_order_no_data_src() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager
+        assert!(manager
             .setup_with_order_async(&["baz", "foo"], &mut errors)
-            .await;
+            .await
+            .is_ok());
 
         assert_eq!(errors.len(), 0);
 
@@ -137,9 +138,10 @@ async fn test_of_setup_with_order_and_ok() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager
+        assert!(manager
             .setup_with_order_async(&["baz", "foo"], &mut errors)
-            .await;
+            .await
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -191,9 +193,10 @@ async fn test_of_setup_with_order_but_fail() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager
+        assert!(manager
             .setup_with_order_async(&["qux", "baz", "foo"], &mut errors)
-            .await;
+            .await
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 4);
@@ -249,9 +252,10 @@ async fn test_of_setup_with_order_containing_duplicated_name_and_ok() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager
+        assert!(manager
             .setup_with_order_async(&["baz", "baz", "foo"], &mut vec)
-            .await;
+            .await
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -301,9 +305,10 @@ async fn test_of_setup_with_order_containing_duplicated_name_and_ok_2() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager
+        assert!(manager
             .setup_with_order_async(&["baz", "foo", "baz", "qux"], &mut vec)
-            .await;
+            .await
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -354,9 +359,10 @@ async fn test_of_setup_with_order_buf_one_of_names_is_not_used() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager
+        assert!(manager
             .setup_with_order_async(&["baz", "foo", "xxx"], &mut vec)
-            .await;
+            .await
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);

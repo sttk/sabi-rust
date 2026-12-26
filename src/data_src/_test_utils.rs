@@ -102,7 +102,7 @@ fn test_of_copy_ds_ready_to_map_with_add_and_setup() {
     let mut manager = DataSrcManager::new(true);
     let ds1 = SyncDataSrc::new(1, logger.clone(), Fail::None);
     manager.add("foo", ds1);
-    manager.setup(&mut errors);
+    assert!(manager.setup(&mut errors).is_ok());
     assert!(errors.is_empty());
     manager.copy_ds_ready_to_map(&mut index_map);
     assert_eq!(index_map.len(), 1);
@@ -113,7 +113,7 @@ fn test_of_copy_ds_ready_to_map_with_add_and_setup() {
     let ds3 = SyncDataSrc::new(3, logger.clone(), Fail::None);
     manager.add("bar", ds2);
     manager.add("baz", ds3);
-    manager.setup(&mut errors);
+    assert!(manager.setup(&mut errors).is_ok());
     assert!(errors.is_empty());
     manager.copy_ds_ready_to_map(&mut index_map);
     assert_eq!(index_map.len(), 3);
@@ -135,7 +135,7 @@ fn test_of_copy_ds_ready_to_map_with_add_and_remove_and_setup() {
     let ds2 = SyncDataSrc::new(2, logger.clone(), Fail::None);
     manager.add("bar", ds2);
 
-    manager.setup(&mut errors);
+    assert!(manager.setup(&mut errors).is_ok());
     assert!(errors.is_empty());
 
     let mut index_map = HashMap::<Arc<str>, (bool, usize)>::new();
@@ -144,9 +144,9 @@ fn test_of_copy_ds_ready_to_map_with_add_and_remove_and_setup() {
     assert_eq!(index_map.get("foo").unwrap(), &(true, 0));
     assert_eq!(index_map.get("bar").unwrap(), &(true, 1));
 
-    manager.remove("foo");
+    assert!(manager.remove("foo").is_ok());
 
-    manager.setup(&mut errors);
+    assert!(manager.setup(&mut errors).is_ok());
     assert!(errors.is_empty());
 
     let mut index_map = HashMap::<Arc<str>, (bool, usize)>::new();
