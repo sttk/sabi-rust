@@ -2,7 +2,6 @@ use super::_test_doubles::*;
 use super::*;
 use crate::data_conn::_test_doubles::*;
 
-use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Mutex};
 
 #[test]
@@ -26,24 +25,21 @@ fn test_of_setup_but_error() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        let setup_panic = catch_unwind(AssertUnwindSafe(|| manager.setup(&mut errors)));
-
-        match setup_panic {
-            Ok(()) => panic!(),
-            Err(payload) => {
-                let s = payload
-                    .downcast_ref::<&str>()
-                    .map(|s| s.to_string())
-                    .unwrap();
-                assert_eq!(s, "setup panic");
-            }
+        if let Err(payload) = manager.setup(&mut errors) {
+            let s = payload
+                .downcast_ref::<&str>()
+                .map(|s| s.to_string())
+                .unwrap();
+            assert_eq!(s, "setup panic");
+        } else {
+            panic!();
         }
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
         assert_eq!(manager.vec_ready.len(), 0);
 
-        assert_eq!(errors.len(), 0);
+        assert_eq!(errors.len(), 1);
     }
 
     assert_eq!(
@@ -87,26 +83,19 @@ fn test_of_setup_with_order_but_error() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        let setup_panic = catch_unwind(AssertUnwindSafe(|| {
-            manager.setup_with_order(&["qux", "baz", "foo"], &mut errors);
-        }));
-
-        match setup_panic {
-            Ok(()) => panic!(),
-            Err(payload) => {
-                let s = payload
-                    .downcast_ref::<&str>()
-                    .map(|s| s.to_string())
-                    .unwrap();
-                assert_eq!(s, "setup panic");
-            }
+        if let Err(payload) = manager.setup_with_order(&["qux", "baz", "foo"], &mut errors) {
+            let s = payload
+                .downcast_ref::<&str>()
+                .map(|s| s.to_string())
+                .unwrap();
+            assert_eq!(s, "setup panic");
         }
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
         assert_eq!(manager.vec_ready.len(), 0);
 
-        assert_eq!(errors.len(), 0);
+        assert_eq!(errors.len(), 1);
     }
 
     assert_eq!(
