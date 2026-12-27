@@ -65,7 +65,9 @@ impl<T: 'static + Send> LogicRunner<T> {
     /// Like [`uses`](Self::uses), this must be called before logic execution begins.
     #[inline]
     pub fn disuses(&mut self, name: impl AsRef<str>) {
-        self.hub.run.disuses(name);
+        if let Err(payload) = self.hub.run.disuses(name) {
+            panic::resume_unwind(payload);
+        }
     }
 
     /// Executes an asynchronous business logic function without transactional control.
@@ -111,7 +113,13 @@ impl<T: 'static + Send> LogicRunner<T> {
             return Err(errs::Err::new(DataHubError::AbnormalState));
         }
 
-        self.hub.run.begin_async().await?;
+        if let Err((err, thread_result)) = self.hub.run.begin_async().await {
+            if let Err(payload) = thread_result {
+                self.hub.run.abend();
+                panic::resume_unwind(payload);
+            }
+            return Err(err);
+        }
 
         let mut first_panic: thread::Result<()> = Ok(());
 
@@ -203,7 +211,13 @@ impl<T: 'static + Send> LogicRunner<T> {
             return Err(errs::Err::new(DataHubError::AbnormalState));
         }
 
-        self.hub.run.begin_async().await?;
+        if let Err((err, thread_result)) = self.hub.run.begin_async().await {
+            if let Err(payload) = thread_result {
+                self.hub.run.abend();
+                panic::resume_unwind(payload);
+            }
+            return Err(err);
+        }
 
         let mut first_panic: thread::Result<()> = Ok(());
 

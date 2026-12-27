@@ -2,8 +2,8 @@ use super::_test_doubles::*;
 use crate::tokio::data_conn::_test_doubles::*;
 use crate::tokio::*;
 
-use futures::FutureExt;
-use std::panic::AssertUnwindSafe;
+//use futures::FutureExt;
+//use std::panic::AssertUnwindSafe;
 use std::sync::{Arc, Mutex};
 
 #[tokio::test]
@@ -27,12 +27,11 @@ async fn test_of_setup_but_error() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        let setup_panic = AssertUnwindSafe(async { manager.setup_async(&mut errors).await })
-            .catch_unwind()
-            .await;
-
-        match setup_panic {
-            Ok(()) => panic!(),
+        match manager.setup_async(&mut errors).await {
+            Ok(e) => {
+                println!("{e:?}");
+                panic!();
+            }
             Err(payload) => {
                 let s = payload
                     .downcast_ref::<&str>()
@@ -46,7 +45,7 @@ async fn test_of_setup_but_error() {
         assert_eq!(manager.vec_unready.len(), 0);
         assert_eq!(manager.vec_ready.len(), 0);
 
-        assert_eq!(errors.len(), 0);
+        assert_eq!(errors.len(), 1);
     }
 
     assert_eq!(
@@ -90,15 +89,10 @@ async fn test_of_setup_with_order_but_error() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        let setup_panic = AssertUnwindSafe(async {
-            manager
-                .setup_with_order_async(&["qux", "baz", "foo"], &mut errors)
-                .await;
-        })
-        .catch_unwind()
-        .await;
-
-        match setup_panic {
+        match manager
+            .setup_with_order_async(&["qux", "baz", "foo"], &mut errors)
+            .await
+        {
             Ok(()) => panic!(),
             Err(payload) => {
                 let s = payload
@@ -113,7 +107,7 @@ async fn test_of_setup_with_order_but_error() {
         assert_eq!(manager.vec_unready.len(), 0);
         assert_eq!(manager.vec_ready.len(), 0);
 
-        assert_eq!(errors.len(), 0);
+        assert_eq!(errors.len(), 1);
     }
 
     tokio::time::sleep(std::time::Duration::from_millis(100)).await;

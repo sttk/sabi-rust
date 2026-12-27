@@ -86,29 +86,28 @@ impl DataRun {
     }
 
     #[inline]
-    pub(crate) fn disuses(&mut self, name: impl AsRef<str>) {
+    pub(crate) fn disuses(&mut self, name: impl AsRef<str>) -> thread::Result<()> {
         if self.fixed {
-            return;
+            return Ok(());
         }
         self.data_src_map.remove(name.as_ref());
-        self.local_data_src_manager.remove(name);
+        self.local_data_src_manager.remove(name)
     }
 
-    pub(crate) fn begin(&mut self) -> errs::Result<()> {
+    pub(crate) fn begin(&mut self) -> Result<(), (errs::Err, thread::Result<()>)> {
         self.fixed = true;
 
         let mut errors = Vec::new();
+        let panicked = self.local_data_src_manager.setup(&mut errors);
 
-        self.local_data_src_manager.setup(&mut errors);
         if errors.is_empty() {
             self.local_data_src_manager
                 .copy_ds_ready_to_map(&mut self.data_src_map);
             Ok(())
         } else {
             self.fixed = false;
-            Err(errs::Err::new(DataHubError::FailToSetupLocalDataSrcs {
-                errors,
-            }))
+            let err = errs::Err::new(DataHubError::FailToSetupLocalDataSrcs { errors });
+            Err((err, panicked))
         }
     }
 
@@ -147,9 +146,9 @@ impl DataRun {
     #[inline]
     pub(crate) fn abend(&mut self) {
         self.local_data_src_manager.is_abnormal = true;
-        self.data_conn_manager.abend();
-        self.local_data_src_manager.close();
         self.data_src_map.clear();
+        self.data_conn_manager.abend();
+        self.local_data_src_manager.close_on_panic(&[]);
     }
 
     pub(crate) fn get_data_conn<C>(&mut self, name: &str) -> errs::Result<&mut C>

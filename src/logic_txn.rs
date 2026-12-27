@@ -8,7 +8,11 @@ use std::{mem, panic, thread};
 
 impl<'a, T> LogicTxn<'a, T> {
     pub(crate) fn new(hub: &'a mut DataHub<T>) -> LogicTxn<'a, T> {
-        if let Err(err) = hub.run.begin() {
+        if let Err((err, thread_result)) = hub.run.begin() {
+            if let Err(payload) = thread_result {
+                hub.run.abend();
+                panic::resume_unwind(payload);
+            }
             Self {
                 hub,
                 err: LogicErrAt::Begin { err },

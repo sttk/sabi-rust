@@ -10,7 +10,7 @@ async fn test_of_create_data_conn_and_ok() {
     let mut manager = DataSrcManager::new(true);
     let ds1 = SyncDataSrc::new(1, logger.clone(), Fail::None);
     manager.add("foo", ds1);
-    manager.setup_async(&mut errors).await;
+    assert!(manager.setup_async(&mut errors).await.is_ok());
 
     if let Ok(boxed) = manager
         .create_data_conn_async::<SyncDataConn>(0, "foo")
@@ -27,7 +27,7 @@ async fn test_of_create_data_conn_but_not_found() {
     let mut errors = Vec::new();
 
     let mut manager = DataSrcManager::new(true);
-    manager.setup_async(&mut errors).await;
+    assert!(manager.setup_async(&mut errors).await.is_ok());
 
     if let Err(err) = manager
         .create_data_conn_async::<SyncDataConn>(0, "foo")
@@ -59,7 +59,7 @@ async fn test_of_create_data_conn_but_fail_to_cast() {
     let mut manager = DataSrcManager::new(true);
     let ds1 = SyncDataSrc::new(1, logger.clone(), Fail::None);
     manager.add("foo", ds1);
-    manager.setup_async(&mut errors).await;
+    assert!(manager.setup_async(&mut errors).await.is_ok());
 
     if let Err(err) = manager
         .create_data_conn_async::<AsyncDataConn>(0, "foo")
@@ -88,7 +88,7 @@ async fn test_of_create_data_conn_but_fail_to_create() {
     let mut manager = DataSrcManager::new(true);
     let ds1 = SyncDataSrc::new(1, logger.clone(), Fail::CreateDataConn);
     manager.add("foo", ds1);
-    manager.setup_async(&mut errors).await;
+    assert!(manager.setup_async(&mut errors).await.is_ok());
 
     if let Err(err) = manager
         .create_data_conn_async::<SyncDataConn>(0, "foo")

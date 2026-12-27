@@ -94,10 +94,10 @@ fn test_of_remove() {
         assert_eq!(manager.vec_unready.len(), 2);
         assert_eq!(manager.vec_ready.len(), 2);
 
-        manager.remove("baz");
-        manager.remove("foo");
-        manager.remove("qux");
-        manager.remove("bar");
+        assert!(manager.remove("baz").is_ok());
+        assert!(manager.remove("foo").is_ok());
+        assert!(manager.remove("qux").is_ok());
+        assert!(manager.remove("bar").is_ok());
     }
 
     assert_eq!(
@@ -148,7 +148,7 @@ fn test_of_close() {
         assert_eq!(manager.vec_unready.len(), 2);
         assert_eq!(manager.vec_ready.len(), 2);
 
-        manager.close();
+        assert!(manager.close().is_ok());
     }
 
     assert_eq!(

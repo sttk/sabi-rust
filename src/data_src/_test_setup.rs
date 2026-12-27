@@ -17,7 +17,7 @@ fn setup_no_data_src() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager.setup(&mut errors);
+        assert!(manager.setup(&mut errors).is_ok());
 
         assert_eq!(errors.len(), 0);
 
@@ -47,7 +47,7 @@ fn test_of_setup_and_ok() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager.setup(&mut vec);
+        assert!(manager.setup(&mut vec).is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -90,7 +90,7 @@ fn test_of_setup_but_error() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager.setup(&mut errors);
+        assert!(manager.setup(&mut errors).is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 3);
@@ -134,7 +134,9 @@ fn setup_with_order_no_data_src() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager.setup_with_order(&["foo", "bar"], &mut errors);
+        assert!(manager
+            .setup_with_order(&["foo", "bar"], &mut errors)
+            .is_ok());
 
         assert_eq!(errors.len(), 0);
 
@@ -167,7 +169,9 @@ fn test_of_setup_with_order_and_ok() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager.setup_with_order(&["baz", "foo"], &mut errors);
+        assert!(manager
+            .setup_with_order(&["baz", "foo"], &mut errors)
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -219,7 +223,9 @@ fn test_of_setup_with_order_but_fail() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager.setup_with_order(&["qux", "baz", "foo"], &mut errors);
+        assert!(manager
+            .setup_with_order(&["qux", "baz", "foo"], &mut errors)
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 4);
@@ -276,7 +282,9 @@ fn test_of_setup_with_order_containing_duplicated_name_and_ok() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager.setup_with_order(&["baz", "baz", "foo"], &mut vec);
+        assert!(manager
+            .setup_with_order(&["baz", "baz", "foo"], &mut vec)
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -326,7 +334,9 @@ fn test_of_setup_with_order_containing_duplicated_name_and_ok_2() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager.setup_with_order(&["baz", "foo", "baz", "qux"], &mut vec);
+        assert!(manager
+            .setup_with_order(&["baz", "foo", "baz", "qux"], &mut vec)
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -377,7 +387,9 @@ fn test_of_setup_with_order_buf_one_of_names_is_not_used() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut vec = Vec::new();
-        manager.setup_with_order(&["baz", "foo", "xxx"], &mut vec);
+        assert!(manager
+            .setup_with_order(&["baz", "foo", "xxx"], &mut vec)
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
@@ -421,7 +433,9 @@ fn test_of_setup_with_order_buf_one_of_names_is_not_used_2() {
         assert_eq!(manager.vec_ready.len(), 0);
 
         let mut errors = Vec::new();
-        manager.setup_with_order(&["baz", "foo", "xxx"], &mut errors);
+        assert!(manager
+            .setup_with_order(&["baz", "foo", "xxx"], &mut errors)
+            .is_ok());
 
         assert!(manager.local);
         assert_eq!(manager.vec_unready.len(), 0);
