@@ -89,6 +89,8 @@ fn test_of_setup_with_order_but_error() {
                 .map(|s| s.to_string())
                 .unwrap();
             assert_eq!(s, "setup panic");
+        } else {
+            panic!();
         }
 
         assert!(manager.local);
