@@ -282,3 +282,45 @@ async fn collect_all_errors_if_data_src_executes_multiple_setup_handles() {
 
     assert_eq!(*struct_d.string.lock().await, "d");
 }
+
+#[tokio::test]
+async fn task_panic_is_collected_and_other_tasks_complete() {
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+
+    let mut ag = AsyncGroup::new();
+
+    ag.index = 12;
+    ag.name = "panicking-task".into();
+    ag.add(async {
+        panic!("async task panic");
+        #[allow(unreachable_code)]
+        Ok::<(), errs::Err>(())
+    });
+
+    let completed = Arc::new(AtomicUsize::new(0));
+    let completed_task = Arc::clone(&completed);
+
+    ag.index = 34;
+    ag.name = "successful-task".into();
+    ag.add(async move {
+        completed_task.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    });
+
+    let mut errors = Vec::new();
+    ag.join_and_collect_errors_async(&mut errors).await;
+
+    assert_eq!(completed.load(Ordering::SeqCst), 1);
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].index, 12);
+    assert_eq!(errors[0].name.as_ref(), "panicking-task");
+    match errors[0].err.reason::<AsyncGroupError>() {
+        Ok(AsyncGroupError::ThreadPanicked(message)) => {
+            assert_eq!(message.as_str(), "async task panic");
+        }
+        _ => panic!("{:?}", errors[0].err),
+    }
+}

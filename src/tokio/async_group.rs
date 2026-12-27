@@ -2,10 +2,13 @@
 // This program is free software under MIT License.
 // See the file LICENSE in this distribution for more details.
 
+use crate::panic::panic_to_string;
 use crate::tokio::{AsyncGroup, ErrEntry};
+use crate::AsyncGroupError;
 
-use futures::future;
+use futures::{future, FutureExt};
 use std::future::Future;
+use std::panic::AssertUnwindSafe;
 
 impl AsyncGroup {
     pub(crate) fn new() -> Self {
@@ -43,20 +46,43 @@ impl AsyncGroup {
             return;
         }
 
-        let result_all = future::join_all(self.tasks).await;
+        let tasks = self
+            .tasks
+            .into_iter()
+            .map(|task| AssertUnwindSafe(task).catch_unwind());
+
+        let result_all = future::join_all(tasks).await;
+
         for (i, result) in result_all.into_iter().enumerate() {
-            if let Err(err) = result {
-                errors.push(ErrEntry {
-                    index: self.attrs[i].0,
-                    name: self.attrs[i].1.clone(),
-                    err,
-                });
+            match result {
+                Ok(Ok(_)) => {}
+                Ok(Err(err)) => {
+                    errors.push(ErrEntry {
+                        index: self.attrs[i].0,
+                        name: self.attrs[i].1.clone(),
+                        err,
+                    });
+                }
+                Err(payload) => {
+                    let err =
+                        errs::Err::new(AsyncGroupError::ThreadPanicked(panic_to_string(&payload)));
+                    errors.push(ErrEntry {
+                        index: self.attrs[i].0,
+                        name: self.attrs[i].1.clone(),
+                        err,
+                    });
+                }
             }
         }
     }
 
     pub(crate) async fn join_and_ignore_errors_async(self) {
-        let _ = future::join_all(self.tasks).await;
+        let tasks = self
+            .tasks
+            .into_iter()
+            .map(|task| AssertUnwindSafe(task).catch_unwind());
+
+        let _ = future::join_all(tasks).await;
     }
 }
 

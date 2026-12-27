@@ -133,3 +133,31 @@ async fn multiple_fail() {
     assert_eq!(*struct_b.string.lock().await, "b");
     assert_eq!(*struct_c.string.lock().await, "c");
 }
+
+#[tokio::test]
+async fn task_panic_is_ignored_and_other_tasks_complete() {
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+
+    let mut ag = AsyncGroup::new();
+
+    ag.add(async {
+        panic!("async task panic");
+        #[allow(unreachable_code)]
+        Ok::<(), errs::Err>(())
+    });
+
+    let completed = Arc::new(AtomicUsize::new(0));
+    let completed_task = Arc::clone(&completed);
+
+    ag.add(async move {
+        completed_task.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    });
+
+    ag.join_and_ignore_errors_async().await;
+
+    assert_eq!(completed.load(Ordering::SeqCst), 1);
+}
