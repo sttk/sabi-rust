@@ -59,8 +59,39 @@ pub enum DataSrcError {
         data_conn_type: &'static str,
     },
 
-    /// Indicates that a panic occurred in the setup phase of a data coneciton.
-    PanicInSetup(String),
+    /// Indicates that a panic occurred while setting up a data source.
+    ///
+    /// The panic is caught so that the data sources already processed can be closed.
+    /// This variant is recorded as the error of the failed data source and notified to
+    /// the registered error handlers.
+    PanicInSetup {
+        /// Name of the data source whose `setup` method panicked.
+        name: Arc<str>,
+        /// String representation of the panic payload.
+        payload: String,
+    },
+
+    /// Indicates that a panic occurred while closing a data source.
+    ///
+    /// The panic is caught so that the remaining data sources can still be processed.
+    /// This variant is created mainly to notify the registered error handlers of the panic.
+    PanicInClose {
+        /// Name of the data source whose `close` method panicked.
+        name: Arc<str>,
+        /// String representation of the panic payload.
+        payload: String,
+    },
+
+    /// Indicates that a panic occurred while dropping a data source.
+    ///
+    /// The panic is caught so that the remaining data sources can still be processed.
+    /// This variant is created mainly to notify the registered error handlers of the panic.
+    PanicInDrop {
+        /// Name of the data source whose drop panicked.
+        name: Arc<str>,
+        /// String representation of the panic payload.
+        payload: String,
+    },
 }
 
 // NOTE: Uses the thin-pointer approach (#[repr(C)] + function pointers).
@@ -189,19 +220,8 @@ impl DataSrcManager {
         let mut first_panic: thread::Result<()> = Ok(());
 
         for ssnnptr in extracted_vec.iter().rev() {
-            let ptr = ssnnptr.non_null_ptr.as_ptr();
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let close_fn = unsafe { (*ptr).close_fn };
-                close_fn(ptr);
-            })) {
-                first_panic = first_panic.and(Err(payload));
-            }
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let drop_fn = unsafe { (*ptr).drop_fn };
-                drop_fn(ptr);
-            })) {
-                first_panic = first_panic.and(Err(payload));
-            }
+            first_panic = first_panic.and(close_data_src_safely(&ssnnptr));
+            first_panic = first_panic.and(drop_data_src_safely(&ssnnptr));
         }
 
         let extracted_vec: Vec<_> = self
@@ -212,13 +232,7 @@ impl DataSrcManager {
             .collect();
 
         for ssnnptr in extracted_vec.iter().rev() {
-            let ptr = ssnnptr.non_null_ptr.as_ptr();
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let drop_fn = unsafe { (*ptr).drop_fn };
-                drop_fn(ptr);
-            })) {
-                first_panic = first_panic.and(Err(payload));
-            }
+            first_panic = first_panic.and(drop_data_src_safely(&ssnnptr));
         }
 
         first_panic
@@ -229,29 +243,12 @@ impl DataSrcManager {
 
         let vec = mem::take(&mut self.vec_ready);
         for ssnnptr in vec.into_iter().rev() {
-            let ptr = ssnnptr.non_null_ptr.as_ptr();
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let close_fn = unsafe { (*ptr).close_fn };
-                close_fn(ptr);
-            })) {
-                first_panic = first_panic.and(Err(payload));
-            }
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let drop_fn = unsafe { (*ptr).drop_fn };
-                drop_fn(ptr);
-            })) {
-                first_panic = first_panic.and(Err(payload));
-            }
+            first_panic = first_panic.and(close_data_src_safely(&ssnnptr));
+            first_panic = first_panic.and(drop_data_src_safely(&ssnnptr));
         }
         let vec = mem::take(&mut self.vec_unready);
         for ssnnptr in vec.into_iter().rev() {
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let ptr = ssnnptr.non_null_ptr.as_ptr();
-                let drop_fn = unsafe { (*ptr).drop_fn };
-                drop_fn(ptr);
-            })) {
-                first_panic = first_panic.and(Err(payload));
-            }
+            first_panic = first_panic.and(drop_data_src_safely(&ssnnptr));
         }
 
         first_panic
@@ -262,34 +259,19 @@ impl DataSrcManager {
 
         for &idx in indices.iter().rev() {
             if let Some(ssnnptr) = self.vec_unready.get(idx) {
-                let _ = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                    let ptr = ssnnptr.non_null_ptr.as_ptr();
-                    let close_fn = unsafe { (*ptr).close_fn };
-                    close_fn(ptr);
-                }));
+                let _ = close_data_src_safely(&ssnnptr);
             }
         }
 
         let vec = mem::take(&mut self.vec_unready);
         for ssnnptr in vec.into_iter().rev() {
-            let _ = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let ptr = ssnnptr.non_null_ptr.as_ptr();
-                let drop_fn = unsafe { (*ptr).drop_fn };
-                drop_fn(ptr);
-            }));
+            let _ = drop_data_src_safely(&ssnnptr);
         }
 
         let vec = mem::take(&mut self.vec_ready);
         for ssnnptr in vec.into_iter().rev() {
-            let ptr = ssnnptr.non_null_ptr.as_ptr();
-            let _ = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let close_fn = unsafe { (*ptr).close_fn };
-                close_fn(ptr);
-            }));
-            let _ = panic::catch_unwind(panic::AssertUnwindSafe(|| {
-                let drop_fn = unsafe { (*ptr).drop_fn };
-                drop_fn(ptr);
-            }));
+            let _ = close_data_src_safely(&ssnnptr);
+            let _ = drop_data_src_safely(&ssnnptr);
         }
     }
 
@@ -305,30 +287,10 @@ impl DataSrcManager {
 
         for (i, ssnnptr) in self.vec_unready.iter().enumerate() {
             n_done += 1;
-            let ptr = ssnnptr.non_null_ptr.as_ptr();
-            let setup_fn = unsafe { (*ptr).setup_fn };
-            let name = unsafe { &(*ptr).name };
-            ag.index = i;
-            ag.name = name.clone();
-            match panic::catch_unwind(panic::AssertUnwindSafe(|| setup_fn(ptr, &mut ag))) {
-                Ok(Ok(_)) => {}
-                Ok(Err(err)) => {
-                    errors.push(ErrEntry {
-                        index: i,
-                        name: name.clone(),
-                        err,
-                    });
-                    break;
-                }
-                Err(payload) => {
-                    errors.push(ErrEntry {
-                        index: i,
-                        name: name.clone(),
-                        err: errs::Err::new(DataSrcError::PanicInSetup(panic_to_string(&payload))),
-                    });
-                    first_panic = first_panic.and(Err(payload));
-                    break;
-                }
+            if let Err((entry, panicked)) = setup_data_src_safely(ssnnptr, &mut ag, i) {
+                errors.push(entry);
+                first_panic = panicked;
+                break;
             }
         }
 
@@ -340,11 +302,7 @@ impl DataSrcManager {
         }
 
         for ssnnptr in self.vec_unready[0..n_done].iter().rev() {
-            let ptr = ssnnptr.non_null_ptr.as_ptr();
-            let close_fn = unsafe { (*ptr).close_fn };
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| close_fn(ptr))) {
-                first_panic = first_panic.and(Err(payload));
-            }
+            first_panic = first_panic.and(close_data_src_safely(&ssnnptr));
         }
 
         if first_panic.is_err() {
@@ -390,32 +348,11 @@ impl DataSrcManager {
             n_done += 1;
             if let Some(vec_index) = vec_index_opt {
                 let ssnnptr = &self.vec_unready[*vec_index];
-                let ptr = ssnnptr.non_null_ptr.as_ptr();
-                let setup_fn = unsafe { (*ptr).setup_fn };
-                let name = unsafe { &(*ptr).name };
-                ag.index = *vec_index;
-                ag.name = name.clone();
-                match panic::catch_unwind(panic::AssertUnwindSafe(|| setup_fn(ptr, &mut ag))) {
-                    Ok(Ok(_)) => {}
-                    Ok(Err(err)) => {
-                        errors.push(ErrEntry {
-                            index: *vec_index,
-                            name: name.clone(),
-                            err,
-                        });
-                        break;
-                    }
-                    Err(payload) => {
-                        errors.push(ErrEntry {
-                            index: *vec_index,
-                            name: name.clone(),
-                            err: errs::Err::new(DataSrcError::PanicInSetup(panic_to_string(
-                                &payload,
-                            ))),
-                        });
-                        first_panic = first_panic.and(Err(payload));
-                        break;
-                    }
+                if let Err((entry, panicked)) = setup_data_src_safely(ssnnptr, &mut ag, *vec_index)
+                {
+                    errors.push(entry);
+                    first_panic = panicked;
+                    break;
                 }
             }
         }
@@ -435,11 +372,7 @@ impl DataSrcManager {
 
         for vec_index in ordered_indexes.iter().take(n_done).flatten().rev() {
             let ssnnptr = &self.vec_unready[*vec_index];
-            let ptr = ssnnptr.non_null_ptr.as_ptr();
-            let close_fn = unsafe { (*ptr).close_fn };
-            if let Err(payload) = panic::catch_unwind(panic::AssertUnwindSafe(|| close_fn(ptr))) {
-                first_panic = first_panic.and(Err(payload));
-            }
+            first_panic = first_panic.and(close_data_src_safely(&ssnnptr));
         }
 
         if first_panic.is_err() {
@@ -499,6 +432,67 @@ impl Drop for DataSrcManager {
     fn drop(&mut self) {
         let _ = self.close();
     }
+}
+
+fn setup_data_src_safely(
+    ssnnptr: &SendSyncNonNull<DataSrcContainer>,
+    ag: &mut AsyncGroup,
+    index: usize,
+) -> Result<(), (ErrEntry, thread::Result<()>)> {
+    let ptr = ssnnptr.non_null_ptr.as_ptr();
+    let name = unsafe { (*ptr).name.clone() };
+
+    ag.index = index;
+    ag.name = name.clone();
+
+    let (err, panicked) = match panic::catch_unwind(panic::AssertUnwindSafe(|| {
+        let ptr = ssnnptr.non_null_ptr.as_ptr();
+        let setup_fn = unsafe { (*ptr).setup_fn };
+        setup_fn(ptr, ag)
+    })) {
+        Ok(Ok(())) => return Ok(()),
+        Ok(Err(err)) => (err, Ok(())),
+        Err(payload) => {
+            let err = errs::Err::new(DataSrcError::PanicInSetup {
+                name: name.clone(),
+                payload: panic_to_string(&payload),
+            });
+            (err, Err(payload))
+        }
+    };
+
+    Err((ErrEntry { index, name, err }, panicked))
+}
+
+fn close_data_src_safely(ssnnptr: &SendSyncNonNull<DataSrcContainer>) -> thread::Result<()> {
+    panic::catch_unwind(panic::AssertUnwindSafe(|| {
+        let ptr = ssnnptr.non_null_ptr.as_ptr();
+        let close_fn = unsafe { (*ptr).close_fn };
+        close_fn(ptr);
+    }))
+    .inspect_err(|payload| {
+        let ptr = ssnnptr.non_null_ptr.as_ptr();
+        let name = unsafe { (*ptr).name.clone() };
+        let _ = errs::Err::new(DataSrcError::PanicInClose {
+            name,
+            payload: panic_to_string(&payload),
+        }); // for only notification
+    })
+}
+
+fn drop_data_src_safely(ssnnptr: &SendSyncNonNull<DataSrcContainer>) -> thread::Result<()> {
+    let ptr = ssnnptr.non_null_ptr.as_ptr();
+    let name = unsafe { (*ptr).name.clone() };
+    panic::catch_unwind(panic::AssertUnwindSafe(|| {
+        let drop_fn = unsafe { (*ptr).drop_fn };
+        drop_fn(ptr);
+    }))
+    .inspect_err(|payload| {
+        let _ = errs::Err::new(DataSrcError::PanicInDrop {
+            name,
+            payload: panic_to_string(&payload),
+        }); // for only notification
+    })
 }
 
 #[cfg_attr(coverage_nightly, coverage(off))]
